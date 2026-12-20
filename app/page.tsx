@@ -152,7 +152,7 @@ const devFeatures = [
         <path d="M6.5 7h5M6.5 10h3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
       </svg>
     ),
-    desc: '22-chapter manuals for React, Vue and vanilla JS, and getting-started guides for Svelte and Angular, written so a junior developer can integrate from docs alone — no AI assist, no Stack Overflow, no tribal knowledge. Documentation as a first-class feature.',
+    desc: '22 chapters with every example in React, Vue, Svelte, Angular and vanilla JS, written so a junior developer can integrate from docs alone — no AI assist, no Stack Overflow, no tribal knowledge. Documentation as a first-class feature.',
   },
   {
     num: '06',

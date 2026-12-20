@@ -71,7 +71,7 @@ export function GET() {
     '',
     '## Other',
     '',
-    `- [Playground](${SITE_URL}/playground): edit React, Vue or vanilla code and see the grid render live.`,
+    `- [Playground](${SITE_URL}/playground): edit React, Vue, Svelte, Angular or vanilla code and see the grid render live.`,
     '- [npm](https://npmjs.com/package/@elitegrid/react): @elitegrid/react, @elitegrid/vue, @elitegrid/svelte, @elitegrid/angular, @elitegrid/vanilla.',
     '- [GitHub](https://github.com/elitegrid)',
     ''
