@@ -29,6 +29,10 @@ const OUT_FILE = path.join(ROOT, 'lib', 'docs-content.json')
 const MANUALS = [
   { framework: 'react', label: 'React', dir: 'app/docs/react-manual' },
   { framework: 'vue', label: 'Vue', dir: 'app/docs/vue-manual' },
+  // Order is the sidebar's tab order: three short labels share the first row,
+  // so 'Vanilla JS' gets a half-width tab on the second.
+  { framework: 'svelte', label: 'Svelte', dir: 'app/docs/svelte-manual' },
+  { framework: 'angular', label: 'Angular', dir: 'app/docs/angular-manual' },
   { framework: 'vanilla', label: 'Vanilla JS', dir: 'app/docs/vanilla-manual' },
 ]
 

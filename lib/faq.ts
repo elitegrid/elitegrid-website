@@ -8,7 +8,7 @@
  * changes here it changes in both places at once.
  *
  * Every number below is measured and traceable:
- *   - 77 kB and 55 kB         tests/bench/results/BUNDLE.md
+ *   - 96 kB and 69 kB         tests/bench/results/BUNDLE.md (2026-12-20, v0.3.0)
  *   - 35 ms sort on 100k      tests/bench/results/REPORT.md
  * Do not add a figure here that no file in the repo can produce.
  *
@@ -23,7 +23,7 @@ export interface FaqItem {
 export const FAQ: FaqItem[] = [
   {
     q: 'What is EliteGrid?',
-    a: 'EliteGrid is a free, open TypeScript data grid library for React, Vue and plain JavaScript. It ships row grouping, column virtualization, cell editors, filtering, clipboard copy, detail rows and localization behind a grouped config API, with zero runtime dependencies and WCAG 2.1 AA accessibility.',
+    a: 'EliteGrid is a free, open TypeScript data grid library for React, Vue, Svelte, Angular and plain JavaScript. It ships row grouping, column virtualization, cell editors, filtering, clipboard copy, detail rows and localization behind a grouped config API, with zero runtime dependencies and WCAG 2.1 AA accessibility.',
   },
   {
     q: 'Is every EliteGrid feature free?',
@@ -34,12 +34,12 @@ export const FAQ: FaqItem[] = [
     a: 'Yes. Row grouping with sum, average, min, max and count aggregation is included at no cost, and so are the set filter, clipboard copy and detail-row expansion. There is no paid tier, so no feature is held back from one.',
   },
   {
-    q: 'Does EliteGrid work with React, Vue and vanilla JavaScript?',
-    a: 'Yes. There are three first-class adapters — React 18 and 19, Vue 3, and framework-free JavaScript — built on one shared engine. A single parity test suite runs against all three, so behaviour that works in React works the same way in Vue and in vanilla.',
+    q: 'Does EliteGrid work with React, Vue, Svelte, Angular and vanilla JavaScript?',
+    a: 'Yes. There are five first-class adapters — React 18 and 19, Vue 3, Svelte 5 (5.57 or later), Angular 18 or later, and framework-free JavaScript — built on one shared engine. A single parity test suite runs against all five, so behaviour that works in React works the same way in every adapter.',
   },
   {
     q: 'How big is EliteGrid and how many dependencies does it have?',
-    a: 'Zero runtime dependencies. The React adapter is 77 kB gzipped with every module registered, and 55 kB with none, because optional features are modules you import rather than code that ships whether or not you use it.',
+    a: 'Zero runtime dependencies. The React adapter is 96 kB gzipped with every module registered, and 69 kB with none, because optional features are modules you import rather than code that ships whether or not you use it.',
   },
   {
     q: 'Is EliteGrid fast enough for 100,000 rows?',

@@ -37,15 +37,19 @@ function SidebarBody({
 
   return (
     <>
-      <div className="px-4 pb-4 flex gap-2">
-        {frameworks.map((f) => {
+      {/* Three tabs to a row on a six-column grid. When the last row would
+          hold two, they take half the width each instead of leaving a gap. */}
+      <div className="px-4 pb-4 grid grid-cols-6 gap-2">
+        {frameworks.map((f, i) => {
           const active = f.framework === framework
+          const lastPair = frameworks.length % 3 === 2 && i >= frameworks.length - 2
           return (
             <Link
               key={f.framework}
               href={`/docs/${f.framework}`}
               className={[
-                'flex-1 text-center font-code text-[12px] font-semibold px-2 py-2 rounded-md border transition-all',
+                lastPair ? 'col-span-3' : 'col-span-2',
+                'text-center whitespace-nowrap font-code text-[12px] font-semibold px-2 py-2 rounded-md border transition-all',
                 active
                   ? 'bg-[#5b21b6] dark:bg-[#7c3aed] text-white border-transparent'
                   : 'border-black/[0.08] dark:border-white/[0.07] text-[#525252] dark:text-[#7a8399] hover:text-[#18181b] dark:hover:text-[#edf0fa] hover:border-[rgba(91,33,182,0.25)]',

@@ -36,10 +36,10 @@ The payoff is real and measured:
 
 | What you register | Gzipped | Saving |
 | --- | ---: | ---: |
-| Everything (`[AllModules]`) | 76.9 kB | — |
-| Nothing (`modules: []`) | 55.5 kB | **21.4 kB less** |
+| Everything (`[AllModules]`) | 95.6 kB | — |
+| Nothing (`modules: []`) | 69.3 kB | **26.3 kB less** |
 
-Both figures are gzipped, measured by the benchmark harness rather than estimated. Trimming to `modules: []` saves you about 21 kB — worth having, and the reason the system exists, but notice that the grid is still 55.5 kB. That floor is the mandatory half, described below.
+Both figures are gzipped and measured on the React adapter by the benchmark harness at 0.3.0, not estimated. Trimming to `modules: []` saves you about 26 kB — worth having, and the reason the system exists, but notice that the grid is still 69.3 kB. That floor is the mandatory half, described below.
 
 > **Jargon check — "tree-shaking":** The bundler's ability to delete code nothing references. It only works when the bundler can *prove* the code is unused, which is why modules are plain values you import rather than strings you configure. A string like `'sort'` tells the bundler nothing.
 
