@@ -1,8 +1,13 @@
 'use client'
 
 import { usePathname } from 'next/navigation'
+import dynamic from 'next/dynamic'
 import { useEffect, useState } from 'react'
-import { PlaygroundPage } from './page'
+
+// Loaded on first visit only. A static import put the playground and the
+// Monaco editor (~850 kB from jsdelivr) into every page of the site, because
+// this component sits in the root layout.
+const PlaygroundPage = dynamic(() => import('./page').then((m) => m.PlaygroundPage))
 
 export default function KeepAlivePlayground() {
   const pathname = usePathname()

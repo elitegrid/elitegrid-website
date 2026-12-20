@@ -2,16 +2,12 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, useCallback } from 'react'
 import Link from 'next/link'
-import Editor, { loader } from '@monaco-editor/react'
+import Editor from '@monaco-editor/react'
 import {
   buildReactIframeSrcDoc,
   buildVueIframeSrcDoc,
   buildVanillaIframeSrcDoc,
 } from '@/lib/playgroundSrcDoc'
-
-// Pre-warm Monaco workers as soon as this module is imported (browser only).
-// Next.js evaluates modules on the server too, so the typeof guard is required.
-if (typeof window !== 'undefined') loader.init().catch(() => {})
 
 // Cache built iframe HTML across navigations — srcDoc is expensive to
 // rebuild and identical for the same origin+framework combination.
@@ -858,7 +854,7 @@ mount(grid, gridEl)`,
 // ── Monaco loading placeholder (dark-themed, no jarring white flash) ─────────
 const MONACO_LOADING = (
   <div style={{
-    height: '100%', background: '#09090b',
+    height: '100%', width: '100%', background: 'var(--pg-bg)',
     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
   }}>
     <span style={{ width: 5, height: 5, borderRadius: '50%', background: '#7c3aed', opacity: 0.5,
@@ -945,7 +941,11 @@ export function PlaygroundPage() {
   const [iframeReady, setIframeReady] = useState(false)
   const [running, setRunning] = useState(false)
   const [mobileTab, setMobileTab] = useState<'preview' | 'code'>('preview')
-  const [isMobile, setIsMobile] = useState(false)
+  // null until measured: the editor and preview mount only once the layout is
+  // known. Starting at false drew the desktop layout first on a phone, then
+  // swapped it out, so the preview frame loaded twice.
+  const [layout, setLayout] = useState<'mobile' | 'desktop' | null>(null)
+  const isMobile = layout === 'mobile'
   const [srcDoc, setSrcDoc] = useState(LOADING_DOC)
   const [isDark, setIsDark] = useState(false)
 
@@ -996,8 +996,8 @@ export function PlaygroundPage() {
   }, [])
 
   // ── Mobile detection ──
-  useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth < 640)
+  useLayoutEffect(() => {
+    const check = () => setLayout(window.innerWidth < 640 ? 'mobile' : 'desktop')
     check()
     window.addEventListener('resize', check)
     return () => window.removeEventListener('resize', check)
@@ -1028,7 +1028,6 @@ export function PlaygroundPage() {
     if (!win) return
     setRunning(true)
     win.postMessage({ type: 'RUN_CODE', code: codeToRun }, '*')
-    setTimeout(() => setRunning(false), 1500)
   }, [])
 
   // ── Theme sync — the preview iframe is a separate document, so it needs
@@ -1044,8 +1043,9 @@ export function PlaygroundPage() {
         sendTheme(isDark)
         const toRun = pendingCodeRef.current ?? code
         pendingCodeRef.current = null
-        setTimeout(() => sendCode(toRun), 600)
+        sendCode(toRun)
       }
+      if (e.data?.type === 'RAN') setRunning(false)
     }
     window.addEventListener('message', handler)
     return () => window.removeEventListener('message', handler)
@@ -1245,12 +1245,12 @@ export function PlaygroundPage() {
                 <circle cx="35" cy="11" r="2.5" fill="#c4b5fd" />
               </svg>
             </div>
-            <span style={s.logoText}>EliteGrid</span>
+            {!isMobile && <span style={s.logoText}>EliteGrid</span>}
           </Link>
-          <span style={s.divider}>/</span>
-          <span style={s.pageTitle}>Playground</span>
+          {!isMobile && <span style={s.divider}>/</span>}
+          {!isMobile && <span style={s.pageTitle}>Playground</span>}
 
-          <div style={s.leftActions}>
+          <div style={{ ...s.leftActions, ...(isMobile ? { display: 'none' } : {}) }}>
             <button
               style={s.miniIconBtn}
               onClick={toggleTheme}
@@ -1280,17 +1280,17 @@ export function PlaygroundPage() {
 
         <div style={s.fwTabs}>
           <button
-            style={{ ...s.fwTab, ...(framework === 'react' ? s.fwTabReactActive : {}) }}
+            style={{ ...s.fwTab, ...(isMobile ? s.fwTabCompact : {}), ...(framework === 'react' ? s.fwTabReactActive : {}) }}
             onClick={() => switchFramework('react')}>
             <span style={s.reactIcon}>⚛</span> React
           </button>
           <button
-            style={{ ...s.fwTab, ...(isVue ? s.fwTabVueActive : {}) }}
+            style={{ ...s.fwTab, ...(isMobile ? s.fwTabCompact : {}), ...(isVue ? s.fwTabVueActive : {}) }}
             onClick={() => switchFramework('vue')}>
             <span style={{ ...s.vueIcon, ...(isVue ? { color: '#41b883' } : {}) }}>◆</span> Vue
           </button>
           <button
-            style={{ ...s.fwTab, ...(isVanilla ? s.fwTabVanillaActive : {}) }}
+            style={{ ...s.fwTab, ...(isMobile ? s.fwTabCompact : {}), ...(isVanilla ? s.fwTabVanillaActive : {}) }}
             onClick={() => switchFramework('vanilla')}>
             <span style={{ ...s.jsIcon, ...(isVanilla ? { color: '#f7df1e' } : {}) }}>JS</span> Vanilla
           </button>
@@ -1318,14 +1318,13 @@ export function PlaygroundPage() {
 
           <button
             style={{ ...s.runBtn, opacity: running ? 0.65 : 1, transform: running ? 'scale(0.97)' : 'scale(1)' }}
-            onClick={() => runCode(code)}
-            disabled={running}>
+            onClick={() => runCode(code)}>
             <span style={{ fontSize: 11 }}>{running ? '◌' : '▶'}</span>
             {running ? 'Running' : 'Run'}
           </button>
 
           <button
-            style={{ ...s.iconBtn, ...(copied ? s.iconBtnSuccess : {}) }}
+            style={{ ...s.iconBtn, ...(copied ? s.iconBtnSuccess : {}), ...(isMobile ? { display: 'none' } : {}) }}
             onClick={() => copy(code)}
             title="Copy code">
             {copied ? '✓' : '⎘'}
@@ -1351,7 +1350,7 @@ export function PlaygroundPage() {
       )}
 
       {/* ── Main area ────────────────────────────────────────────── */}
-      {isMobile ? (
+      {layout === null ? <div style={{ flex: 1 }} /> : isMobile ? (
         <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
           <div style={s.mobileViewToggle}>
             <button style={{ ...s.mobileViewBtn, ...(mobileTab === 'preview' ? s.mobileViewBtnActive : {}) }}
@@ -1466,9 +1465,9 @@ export function PlaygroundPage() {
         <span style={s.footerLeft}>
           Import <code style={s.inlineCode}>@elitegrid/{framework}</code> — no install needed in playground.
         </span>
-        <a href="https://elitegrid.dev#waitlist" style={s.footerLink}>
+        <Link href="/docs/getting-started" style={s.footerLink}>
           Get started with npm install →
-        </a>
+        </Link>
       </div>
     </div>
   )
@@ -1525,6 +1524,7 @@ const s: Record<string, React.CSSProperties> = {
     border: 'none', background: 'transparent', color: 'var(--pg-text-3)',
     cursor: 'pointer', transition: 'all 0.15s', letterSpacing: '0.01em',
   },
+  fwTabCompact: { padding: '5px 9px', fontSize: '0.75rem', gap: 4 },
   fwTabReactActive: {
     background: 'rgba(97,218,251,0.12)', color: '#61dafb',
     boxShadow: '0 0 0 1px rgba(97,218,251,0.2)',

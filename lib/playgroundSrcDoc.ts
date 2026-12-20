@@ -209,7 +209,7 @@ export function buildReactIframeSrcDoc(origin: string): string {
 
     ${APPLY_THEME_FN}
     window.addEventListener('message',e=>{
-      if(e.data?.type==='RUN_CODE')runCode(e.data.code)
+      if(e.data?.type==='RUN_CODE'){runCode(e.data.code);window.parent.postMessage({type:'RAN'},'*')}
       if(e.data?.type==='SET_THEME')applyTheme(e.data.theme)
     })
     window.parent.postMessage({type:'IFRAME_READY'},'*')
@@ -291,7 +291,7 @@ export function buildVueIframeSrcDoc(origin: string): string {
 
     ${APPLY_THEME_FN}
     window.addEventListener('message',e=>{
-      if(e.data?.type==='RUN_CODE')runCode(e.data.code)
+      if(e.data?.type==='RUN_CODE'){runCode(e.data.code);window.parent.postMessage({type:'RAN'},'*')}
       if(e.data?.type==='SET_THEME')applyTheme(e.data.theme)
     })
     window.parent.postMessage({type:'IFRAME_READY'},'*')
@@ -406,7 +406,7 @@ export function buildVanillaIframeSrcDoc(origin: string): string {
 
     ${APPLY_THEME_FN}
     window.addEventListener('message',e=>{
-      if(e.data?.type==='RUN_CODE')runCode(e.data.code)
+      if(e.data?.type==='RUN_CODE'){runCode(e.data.code);window.parent.postMessage({type:'RAN'},'*')}
       if(e.data?.type==='SET_THEME')applyTheme(e.data.theme)
     })
     window.parent.postMessage({type:'IFRAME_READY'},'*')
