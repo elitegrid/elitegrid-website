@@ -61,11 +61,6 @@ export default async function DocsChapterPage({
           <span className="text-[#525252] dark:text-[#7a8399]">{chapter.title}</span>
         </div>
 
-        {chapter.num && (
-          <div className="font-code text-[12.5px] font-semibold text-[#7c3aed] mb-2">
-            Chapter {chapter.num}
-          </div>
-        )}
         <h1 className="font-heading font-extrabold text-[38px] tracking-[-0.03em] leading-[1.1] text-[#18181b] dark:text-[#edf0fa] mb-3.5">
           {chapter.title}
         </h1>

@@ -146,7 +146,7 @@ const off = grid.kernel.eventBus.on(GridEvent.ANNOUNCE, (payload) => {
 off()
 ```
 
-Because there's no component lifecycle to hook this into, just call `grid.kernel.eventBus.on(...)` wherever you set the rest of the grid up, and keep the returned `off` function next to your other cleanup — see [Cleaning up](/docs/grid-api#cleaning-up) in Chapter 12.
+Because there's no component lifecycle to hook this into, just call `grid.kernel.eventBus.on(...)` wherever you set the rest of the grid up, and keep the returned `off` function next to your other cleanup — see [Cleaning up](/docs/grid-api#cleaning-up) in The Grid API.
 
 :::
 
@@ -203,7 +203,7 @@ Automated tools catch some accessibility problems, but the only reliable way to 
 - [ ] **Unplug the mouse.** Tab into the grid, then use only arrow keys, Enter, Escape, and Space. Can you sort, filter, select, and edit without ever touching a pointer?
 - [ ] **Turn on a screen reader** (VoiceOver on Mac: `Cmd+F5`; NVDA on Windows is free) and navigate the grid with it running. Do sort/filter/selection changes get announced? Is a custom `emptyStateComponent` or `loadingComponent` announced, or does it silently appear?
 - [ ] **Zoom to 200%.** Text and controls should stay usable — nothing clipped or overlapping.
-- [ ] **Check color contrast** on any custom `cellClass` styling (see [Chapter 08](/docs/formatting-values#pairing-formatter-with-cellclass)) — colour alone (e.g. red text for "overdue") shouldn't be the *only* signal; pair it with an icon or label too.
+- [ ] **Check color contrast** on any custom `cellClass` styling (see [Formatting Cell Values](/docs/formatting-values#pairing-formatter-with-cellclass)) — colour alone (e.g. red text for "overdue") shouldn't be the *only* signal; pair it with an icon or label too.
 - [ ] **Custom components get the same scrutiny as the grid.** A custom `emptyStateComponent`, `errorComponent`, or cell renderer is your own code — EliteGrid can't make it accessible for you. Give it real text content and, if it's interactive, its own keyboard support.
 
 ---

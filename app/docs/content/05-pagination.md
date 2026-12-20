@@ -2,7 +2,7 @@
 
 Pagination splits your data into pages with a control bar at the bottom of the grid. It is **off by default** — the grid virtualizes (smoothly scrolls) all rows instead. Turn pagination on when you prefer page-by-page navigation.
 
-> **Pagination vs. virtualization:** EliteGrid can render a million rows smoothly *without* pagination thanks to virtualization (see [Chapter 14](/docs/performance)). Pagination is a UX choice, not a performance requirement.
+> **Pagination vs. virtualization:** EliteGrid can render a million rows smoothly *without* pagination thanks to virtualization (see [Performance & Large Data](/docs/performance)). Pagination is a UX choice, not a performance requirement.
 
 > **Jargon check — "page" and "page size":** A *page* is one screenful of rows. *Page size* is how many rows are on each page. With 240 rows and a page size of 25, you get 10 pages (the last one holds only 15). "Pagination" is just the act of splitting the rows up this way and giving the user buttons to move between the chunks — the same idea as page numbers at the bottom of search results.
 
@@ -279,7 +279,7 @@ nextBtn.addEventListener('click', () => grid.plugins.pagination.nextPage())
 // unsubscribe()
 ```
 
-> `store.read(namespace)` gives you a one-off snapshot (handy for the very first paint); `store.subscribe(namespace, callback)` calls your function again every time that namespace changes, and hands back an `unsubscribe` function — remember to call it when you remove the pager from the page, or use the `dispose` function from `mount()` with `{ destroyOnDispose: true }` to tear everything down together (see [Chapter 12](/docs/grid-api#cleaning-up)). The buttons above call straight through to the pagination plugin; `api.nextPage()` / `api.previousPage()` from `buildGridAPI(grid)` work identically.
+> `store.read(namespace)` gives you a one-off snapshot (handy for the very first paint); `store.subscribe(namespace, callback)` calls your function again every time that namespace changes, and hands back an `unsubscribe` function — remember to call it when you remove the pager from the page, or use the `dispose` function from `mount()` with `{ destroyOnDispose: true }` to tear everything down together (see [The Grid API](/docs/grid-api#cleaning-up)). The buttons above call straight through to the pagination plugin; `api.nextPage()` / `api.previousPage()` from `buildGridAPI(grid)` work identically.
 
 :::
 
@@ -396,7 +396,7 @@ export default function App() {
 
 ::: vue
 
-42 rows with a custom `pageSize` and `pageSizeOptions` — use the page-size dropdown and prev/next controls at the bottom of the grid. Written as `defineComponent` + `h()`, per the note in [Chapter 01](/docs/getting-started#try-it-live).
+42 rows with a custom `pageSize` and `pageSizeOptions` — use the page-size dropdown and prev/next controls at the bottom of the grid. Written as `defineComponent` + `h()`, per the note in [Getting Started](/docs/getting-started#try-it-live).
 
 ```ts
 import { defineComponent, h } from 'vue'
@@ -490,13 +490,98 @@ mount(grid, container)
 
 ::: svelte
 
-TODO
+42 rows with a custom `pageSize` and `pageSizeOptions` — use the page-size dropdown and prev/next controls at the bottom of the grid.
+
+```svelte
+<script lang="ts">
+  import { useCreateGrid, PaginationModule, Grid } from '@elitegrid/svelte'
+
+  interface Contact {
+    id: number
+    name: string
+    company: string
+    city: string
+  }
+
+  const COMPANIES = ['Acme Corp', 'Globex', 'Initech', 'Umbrella', 'Stark Industries', 'Wayne Enterprises']
+  const CITIES = ['Austin', 'Denver', 'Seattle', 'Chicago', 'Miami', 'Boston']
+  const NAMES = ['Ada', 'Alan', 'Grace', 'Linus', 'Margaret', 'Dennis', 'Barbara', 'Ken']
+
+  const contacts: Contact[] = Array.from({ length: 42 }, (_, i) => ({
+    id: i + 1,
+    name: `${NAMES[i % NAMES.length]} ${String.fromCharCode(65 + (i % 26))}.`,
+    company: COMPANIES[i % COMPANIES.length],
+    city: CITIES[i % CITIES.length],
+  }))
+
+  const grid = useCreateGrid<Contact>({
+    modules: [PaginationModule],
+    columns: [
+      { field: 'name', header: 'Name', size: { flex: 1.5 } },
+      { field: 'company', header: 'Company', size: { flex: 1.5 } },
+      { field: 'city', header: 'City' },
+    ],
+    data: contacts,
+    pagination: { enabled: true, pageSize: 10, pageSizeOptions: [5, 10, 20] },
+  })
+</script>
+
+<div style="height: 440px">
+  <Grid {grid} />
+</div>
+```
 
 :::
 
 ::: angular
 
-TODO
+42 rows with a custom `pageSize` and `pageSizeOptions` — use the page-size dropdown and prev/next controls at the bottom of the grid.
+
+```ts
+import { Component } from '@angular/core'
+import { Grid, injectCreateGrid, PaginationModule } from '@elitegrid/angular'
+
+interface Contact {
+  id: number
+  name: string
+  company: string
+  city: string
+}
+
+const COMPANIES = ['Acme Corp', 'Globex', 'Initech', 'Umbrella', 'Stark Industries', 'Wayne Enterprises']
+const CITIES = ['Austin', 'Denver', 'Seattle', 'Chicago', 'Miami', 'Boston']
+const NAMES = ['Ada', 'Alan', 'Grace', 'Linus', 'Margaret', 'Dennis', 'Barbara', 'Ken']
+
+const contacts: Contact[] = Array.from({ length: 42 }, (_, i) => ({
+  id: i + 1,
+  name: `${NAMES[i % NAMES.length]} ${String.fromCharCode(65 + (i % 26))}.`,
+  company: COMPANIES[i % COMPANIES.length],
+  city: CITIES[i % CITIES.length],
+}))
+
+@Component({
+  selector: 'app-demo',
+  standalone: true,
+  imports: [Grid],
+  template: `
+    <div style="height: 440px">
+      <eg-grid [grid]="grid" />
+    </div>
+  `,
+})
+export class Demo {
+  readonly grid = injectCreateGrid<Contact>({
+    modules: [PaginationModule],
+    columns: [
+      { field: 'name', header: 'Name', size: { flex: 1.5 } },
+      { field: 'company', header: 'Company', size: { flex: 1.5 } },
+      { field: 'city', header: 'City' },
+    ],
+    data: contacts,
+    pagination: { enabled: true, pageSize: 10, pageSizeOptions: [5, 10, 20] },
+  })
+}
+```
 
 :::
 

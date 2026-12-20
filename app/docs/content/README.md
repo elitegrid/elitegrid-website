@@ -1,6 +1,6 @@
 EliteGrid is a fast, fully-typed data grid with native adapters for **React, Vue, Svelte, Angular and vanilla JavaScript**. You describe your columns and data once and get sorting, filtering, pagination, row selection, inline editing and CSV export. This manual is written so a junior developer can read it top-to-bottom and ship a working grid — no prior experience with the library required.
 
-**Pick your framework once** with the tabs in the sidebar or on any code example. Every page then shows that framework's code, and the choice is remembered across pages. The options object is the same in every adapter, so most of each chapter applies to all five.
+**Pick your framework once** with the tabs on any code example. Every page then shows that framework's code, and the choice is remembered across pages. The options object is the same in every adapter, so most of each chapter applies to all five.
 
 Each of those six features is a **module** you register — a feature you never name never reaches your bundle. Keyboard navigation, focus management and screen-reader announcements are not modules: they are mandatory, so every grid has them whether it asks or not. [Modules](/docs/modules) explains the trade.
 
@@ -10,30 +10,30 @@ Each of those six features is a **module** you register — a feature you never 
 
 Each chapter is self-contained and builds on the previous one. If you are brand new, read in order. If you just need one feature, jump straight to its chapter.
 
-| # | Chapter | What you'll learn |
-| --- | --- | --- |
-| 01 | [Getting Started](./01-getting-started.md) | Install, render your first grid, the 3 core concepts |
-| — | [Modules](./17-modules.md) | Which features are opt-in, and what reaches your bundle |
-| 02 | [Columns](./02-columns.md) | Defining columns, width, pinning, visibility |
-| 03 | [Sorting](./03-sorting.md) | Single & multi-column sort, custom comparators |
-| 04 | [Filtering](./04-filtering.md) | Text/number/date/boolean filters, custom filters |
-| 05 | [Pagination](./05-pagination.md) | Page size, page controls |
-| 06 | [Row Selection](./06-selection.md) | Single/multiple selection, checkboxes |
-| 07 | [Inline Editing](./07-editing.md) | Editable cells, validation, editor types |
-| 08 | [Formatting Cell Values](./08-formatting-values.md) | Formatters, getters/setters, computed columns |
-| — | [Row Grouping & Aggregation](./18-grouping.md) | Sections, aggregates, grand totals, sticky headings |
-| — | [Row Features](./19-row-features.md) | Pinned rows, row numbers, auto-height, detail rows, drag to reorder |
-| — | [Menus & Clipboard](./20-menus-and-clipboard.md) | The column menu, right-click menu, and copy to clipboard |
-| — | [Live & Streaming Data](./21-live-data.md) | Transactions, infinite scroll, cell flash |
-| — | [Localization & State](./22-localization-and-state.md) | Translating every string; saving and restoring a view |
-| 09 | [Appearance & Theming](./09-appearance.md) | Theme, density, row height, empty/loading states |
-| 10 | [Exporting to CSV](./10-export.md) | Download data as a CSV file |
-| 11 | [Events](./11-events.md) | Reacting to clicks, edits, sorts, selection… |
-| 12 | [The Grid API](./12-grid-api.md) | Controlling the grid from your own code |
-| 13 | [Accessibility](./13-accessibility.md) | Screen-reader announcements, ARIA labels |
-| 14 | [Performance & Large Data](./14-performance.md) | Virtualization, 1M rows, server-side data |
-| 15 | [Full Working Example](./15-full-example.md) | Everything combined in one file |
-| 16 | [Glossary](./16-glossary.md) | Plain-English definitions of every term used in this manual |
+| Chapter | What you'll learn |
+| --- | --- |
+| [Getting Started](./01-getting-started.md) | Install, render your first grid, the core concepts |
+| [Modules](./17-modules.md) | Which features are opt-in, and what reaches your bundle |
+| [Columns](./02-columns.md) | Defining columns, width, pinning, visibility |
+| [Sorting](./03-sorting.md) | Single & multi-column sort, custom comparators |
+| [Filtering](./04-filtering.md) | Text/number/date/boolean filters, custom filters |
+| [Pagination](./05-pagination.md) | Page size, page controls |
+| [Row Selection](./06-selection.md) | Single/multiple selection, checkboxes |
+| [Inline Editing](./07-editing.md) | Editable cells, validation, editor types |
+| [Formatting Cell Values](./08-formatting-values.md) | Formatters, getters/setters, computed columns |
+| [Row Grouping & Aggregation](./18-grouping.md) | Sections, aggregates, grand totals, sticky headings |
+| [Row Features](./19-row-features.md) | Pinned rows, row numbers, auto-height, detail rows, drag to reorder |
+| [Appearance & Theming](./09-appearance.md) | Theme, density, row height, empty/loading states |
+| [Exporting to CSV](./10-export.md) | Download data as a CSV file |
+| [Menus & Clipboard](./20-menus-and-clipboard.md) | The column menu, right-click menu, and copy to clipboard |
+| [Live & Streaming Data](./21-live-data.md) | Transactions, infinite scroll, cell flash |
+| [Events](./11-events.md) | Reacting to clicks, edits, sorts, selection… |
+| [The Grid API](./12-grid-api.md) | Controlling the grid from your own code |
+| [Localization & State](./22-localization-and-state.md) | Translating every string; saving and restoring a view |
+| [Accessibility](./13-accessibility.md) | Screen-reader announcements, ARIA labels |
+| [Performance & Large Data](./14-performance.md) | Virtualization, 1M rows, server-side data |
+| [Full Working Example](./15-full-example.md) | Everything combined in one file |
+| [Glossary](./16-glossary.md) | Plain-English definitions of every term used in this manual |
 
 > **New to data grids?** Keep the [Glossary](/docs/glossary) open in a second tab. Every bolded term in the chapters (virtualization, comparator, debounce, ARIA, closure…) is defined there in one place.
 
@@ -249,7 +249,7 @@ Add `@elitegrid/angular/styles.css` to `styles` in `angular.json` once.
 
 :::
 
-That's a fully sortable, filterable, virtualized grid. [Chapter 01 — Getting Started](/docs/getting-started) explains each piece, step by step.
+That's a fully sortable, filterable, virtualized grid. [Getting Started](/docs/getting-started) explains each piece, step by step.
 
 ---
 

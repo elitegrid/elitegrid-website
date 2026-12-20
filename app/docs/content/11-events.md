@@ -505,7 +505,7 @@ It merges into the existing handlers — you only need to pass the ones you're c
 
 ## Event ordering when one change triggers another
 
-Some user actions trigger more than one event. The rule is simple: **the event matching what the user actually did fires first; any knock-on effect fires after.** The clearest example is filtering resetting the current page back to 1 — see [Chapter 05](/docs/pagination#pagination-and-filtering-together):
+Some user actions trigger more than one event. The rule is simple: **the event matching what the user actually did fires first; any knock-on effect fires after.** The clearest example is filtering resetting the current page back to 1 — see [Pagination](/docs/pagination#pagination-and-filtering-together):
 
 ```ts
 events: {
@@ -542,7 +542,7 @@ grid.updateEvents({ onRowClick: undefined })
 
 ## Going lower-level: the event bus
 
-Everything above is the ergonomic `events` object passed to `createGrid()`. Under the hood, EliteGrid runs on a small **event bus** — a publish/subscribe system exposed as `grid.kernel.eventBus`, in every adapter. You rarely need it directly (the `events` group and the Grid API cover almost everything), but it's there for advanced cases, like listening for the same accessibility announcements a screen reader hears (see [Chapter 13](/docs/accessibility#listening-to-announcements-yourself)):
+Everything above is the ergonomic `events` object passed to `createGrid()`. Under the hood, EliteGrid runs on a small **event bus** — a publish/subscribe system exposed as `grid.kernel.eventBus`, in every adapter. You rarely need it directly (the `events` group and the Grid API cover almost everything), but it's there for advanced cases, like listening for the same accessibility announcements a screen reader hears (see [Accessibility](/docs/accessibility#listening-to-announcements-yourself)):
 
 ```ts
 import { GridEvent } from '@elitegrid/__FW__'
@@ -567,7 +567,7 @@ off()
 | --- | --- | --- |
 | Handler reads an old value that never updates | Stale closure — see the section above | Move the handler into `grid.updateEvents()` inside a `useEffect` keyed on the values it reads |
 | `onScrollChange` causes visible jank while scrolling | Heavy work (state updates, network calls) running on every scroll event | Debounce/throttle inside the handler, or move the work out of the hot path entirely |
-| `onReady` runs more than once | `createGrid()` was accidentally called more than once (usually because it moved inside the component) | Confirm `createGrid()` is at module scope — see [Chapter 01](/docs/getting-started#why-must-creategrid-live-outside-the-component) |
+| `onReady` runs more than once | `createGrid()` was accidentally called more than once (usually because it moved inside the component) | Confirm `createGrid()` is at module scope — see [Getting Started](/docs/getting-started#why-must-creategrid-live-outside-the-component) |
 | `onEditCommit` fires with the *previous* value, not the new one | Reading `row[field]` instead of the handler's own `value` argument | Use the `value` parameter EliteGrid gives you — it's already the new, post-edit value |
 
 :::
@@ -578,7 +578,7 @@ off()
 | --- | --- | --- |
 | Handler reads an old value that never updates | You captured a *plain* variable instead of a `ref`'s `.value` before creating the grid | Read from a `ref` (or `computed`) inside the handler rather than a destructured primitive — `ref`s stay current, plain variables don't |
 | `onScrollChange` causes visible jank while scrolling | Heavy work (state updates, network calls) running on every scroll event | Debounce/throttle inside the handler, or move the work out of the hot path entirely |
-| `onReady` runs more than once | `createGrid()` was accidentally called more than once (usually inside a `computed` or `watchEffect` that re-executes) | Confirm `createGrid()` is called once, directly in `<script setup>` — see [Chapter 01](/docs/getting-started) |
+| `onReady` runs more than once | `createGrid()` was accidentally called more than once (usually inside a `computed` or `watchEffect` that re-executes) | Confirm `createGrid()` is called once, directly in `<script setup>` — see [Getting Started](/docs/getting-started) |
 | `onEditCommit` fires with the *previous* value, not the new one | Reading `row[field]` instead of the handler's own `value` argument | Use the `value` parameter EliteGrid gives you — it's already the new, post-edit value |
 
 :::
@@ -589,7 +589,7 @@ off()
 | --- | --- | --- |
 | Handler reads an old value that never updates | A `const` was **reassigned** by declaring a new binding elsewhere, rather than mutated | Keep one `let` binding and mutate it (`count++`), or read from an object/array whose contents you update in place |
 | `onScrollChange` causes visible jank while scrolling | Heavy work (state updates, network calls) running on every scroll event | Debounce/throttle inside the handler, or move the work out of the hot path entirely |
-| `onReady` runs more than once | `createGrid()` (and its matching `mount()`) was accidentally called more than once, e.g. inside a function that re-runs on navigation | Confirm `createGrid()` runs exactly once per page — see [Chapter 01](/docs/getting-started) |
+| `onReady` runs more than once | `createGrid()` (and its matching `mount()`) was accidentally called more than once, e.g. inside a function that re-runs on navigation | Confirm `createGrid()` runs exactly once per page — see [Getting Started](/docs/getting-started) |
 | `onEditCommit` fires with the *previous* value, not the new one | Reading `row[field]` instead of the handler's own `value` argument | Use the `value` parameter EliteGrid gives you — it's already the new, post-edit value |
 
 :::

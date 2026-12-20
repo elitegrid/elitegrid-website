@@ -113,7 +113,7 @@ api.getSelectedIds()       // → Set<string> (just the IDs)
 > - Use **`getSelectedRows()`** when you need the *data* — names to display, fields to send to a server.
 > - Use **`getSelectedIds()`** when you only need *identity* — e.g. to pass to `api.deleteRows([...])`. It returns a **`Set`**, a JavaScript collection of unique values. A `Set` has no array methods like `.map`, so spread it into an array first when you need those: `[...api.getSelectedIds()]`.
 
-> **Remember:** these use the **row ID**, which comes from your `rowId` setting (default field `id`). See [Chapter 01](/docs/getting-started#what-is-rowid-important).
+> **Remember:** these use the **row ID**, which comes from your `rowId` setting (default field `id`). See [Getting Started](/docs/getting-started#what-is-rowid-important).
 
 ---
 
@@ -132,7 +132,7 @@ function Toolbar({ api }: { api: GridAPI<User> }) {
 }
 ```
 
-You'd grab `api` from the `onReady` event and store it in state — see [Chapter 12](/docs/grid-api).
+You'd grab `api` from the `onReady` event and store it in state — see [The Grid API](/docs/grid-api).
 
 :::
 
@@ -156,7 +156,7 @@ function handleDelete() {
 </template>
 ```
 
-You'd grab `api` from the `onReady` event and store it in a `ref` — see [Chapter 12](/docs/grid-api).
+You'd grab `api` from the `onReady` event and store it in a `ref` — see [The Grid API](/docs/grid-api).
 
 :::
 
@@ -175,7 +175,7 @@ deleteBtn.addEventListener('click', () => {
 })
 ```
 
-See [Chapter 12](/docs/grid-api) for `buildGridAPI()` vs. waiting for `onReady`.
+See [The Grid API](/docs/grid-api) for `buildGridAPI()` vs. waiting for `onReady`.
 
 :::
 
@@ -196,7 +196,7 @@ See [Chapter 12](/docs/grid-api) for `buildGridAPI()` vs. waiting for `onReady`.
 <button onclick={deleteSelected}>Delete selected</button>
 ```
 
-You'd grab `api` from the `onReady` event and keep it in a variable — see [Chapter 12](/docs/grid-api).
+You'd grab `api` from the `onReady` event and keep it in a variable — see [The Grid API](/docs/grid-api).
 
 :::
 
@@ -218,7 +218,7 @@ export class Toolbar {
 }
 ```
 
-You'd grab `api` from the `onReady` event and keep it in a field — see [Chapter 12](/docs/grid-api).
+You'd grab `api` from the `onReady` event and keep it in a field — see [The Grid API](/docs/grid-api).
 
 :::
 
@@ -331,7 +331,7 @@ const grid = createGrid<User>({
 
 ::: react
 
-Checkbox multi-select with a live "N selected" readout — `onSelectionChange` fires on every check/uncheck. Since `createGrid()` runs at module scope (before any component exists — see [Chapter 01](/docs/grid-api)), the handler forwards each change through a small mutable subscriber slot that the component fills in via `useEffect`.
+Checkbox multi-select with a live "N selected" readout — `onSelectionChange` fires on every check/uncheck. Since `createGrid()` runs at module scope (before any component exists — see [The Grid API](/docs/grid-api)), the handler forwards each change through a small mutable subscriber slot that the component fills in via `useEffect`.
 
 ```ts
 import { useEffect, useState } from 'react'
@@ -417,7 +417,7 @@ export default function App() {
 
 ::: vue
 
-Checkbox multi-select with a live "N selected" readout, using the `useSelectionState` composable introduced above — no manual `onSelectionChange` bookkeeping needed. Written as `defineComponent` + `h()`, per the note in [Chapter 01](/docs/getting-started#try-it-live).
+Checkbox multi-select with a live "N selected" readout, using the `useSelectionState` composable introduced above — no manual `onSelectionChange` bookkeeping needed. Written as `defineComponent` + `h()`, per the note in [Getting Started](/docs/getting-started#try-it-live).
 
 ```ts
 import { defineComponent, h } from 'vue'
@@ -559,13 +559,116 @@ mount(grid, gridEl)
 
 ::: svelte
 
-TODO
+Checkbox multi-select with a live "N selected" readout, using the `useSelectionState` composable introduced above — no manual `onSelectionChange` bookkeeping needed.
+
+```svelte
+<script lang="ts">
+  import { useCreateGrid, SelectionModule, Grid, storeNamespace } from '@elitegrid/svelte'
+  import type { GridAPI } from '@elitegrid/svelte'
+
+  interface Employee {
+    id: number
+    name: string
+    department: string
+    role: string
+  }
+
+  const employees: Employee[] = [
+    { id: 1, name: 'Ada Lovelace', department: 'Engineering', role: 'Staff Engineer' },
+    { id: 2, name: 'Alan Turing', department: 'Research', role: 'Principal Scientist' },
+    { id: 3, name: 'Grace Hopper', department: 'Engineering', role: 'Eng Manager' },
+    { id: 4, name: 'Margaret Hamilton', department: 'Engineering', role: 'Tech Lead' },
+    { id: 5, name: 'Katherine Johnson', department: 'Research', role: 'Senior Analyst' },
+    { id: 6, name: 'Linus Torvalds', department: 'Engineering', role: 'Staff Engineer' },
+    { id: 7, name: 'Tim Berners-Lee', department: 'Research', role: 'Principal Scientist' },
+    { id: 8, name: 'Barbara Liskov', department: 'Engineering', role: 'Eng Manager' },
+    { id: 9, name: 'Dennis Ritchie', department: 'Engineering', role: 'Staff Engineer' },
+    { id: 10, name: 'Radia Perlman', department: 'Research', role: 'Senior Analyst' },
+  ]
+
+  let api = $state<GridAPI<Employee> | null>(null)
+
+  const grid = useCreateGrid<Employee>({
+    modules: [SelectionModule],
+    columns: [
+      { field: 'name', header: 'Name', size: { flex: 2 } },
+      { field: 'department', header: 'Department', size: { flex: 1.5 } },
+      { field: 'role', header: 'Role', size: { flex: 1.5 } },
+    ],
+    data: employees,
+    selection: { mode: 'multiple' },
+    events: { onReady: (a) => (api = a) },
+  })
+  const selection = storeNamespace(grid, 'selection')
+</script>
+
+<button onclick={() => api?.deselectAll()}>Clear selection</button>
+<span>{selection.current.count} selected</span>
+<div style="height: 440px">
+  <Grid {grid} />
+</div>
+```
 
 :::
 
 ::: angular
 
-TODO
+Checkbox multi-select with a live "N selected" readout, using the `useSelectionState` composable introduced above — no manual `onSelectionChange` bookkeeping needed.
+
+```ts
+import { Component, signal } from '@angular/core'
+import { Grid, injectCreateGrid, SelectionModule, injectSelectionState } from '@elitegrid/angular'
+import type { GridAPI } from '@elitegrid/angular'
+
+interface Employee {
+  id: number
+  name: string
+  department: string
+  role: string
+}
+
+const employees: Employee[] = [
+  { id: 1, name: 'Ada Lovelace', department: 'Engineering', role: 'Staff Engineer' },
+  { id: 2, name: 'Alan Turing', department: 'Research', role: 'Principal Scientist' },
+  { id: 3, name: 'Grace Hopper', department: 'Engineering', role: 'Eng Manager' },
+  { id: 4, name: 'Margaret Hamilton', department: 'Engineering', role: 'Tech Lead' },
+  { id: 5, name: 'Katherine Johnson', department: 'Research', role: 'Senior Analyst' },
+  { id: 6, name: 'Linus Torvalds', department: 'Engineering', role: 'Staff Engineer' },
+  { id: 7, name: 'Tim Berners-Lee', department: 'Research', role: 'Principal Scientist' },
+  { id: 8, name: 'Barbara Liskov', department: 'Engineering', role: 'Eng Manager' },
+  { id: 9, name: 'Dennis Ritchie', department: 'Engineering', role: 'Staff Engineer' },
+  { id: 10, name: 'Radia Perlman', department: 'Research', role: 'Senior Analyst' },
+]
+
+@Component({
+  selector: 'app-demo',
+  standalone: true,
+  imports: [Grid],
+  template: `
+    <button (click)="api()?.deselectAll()">Clear selection</button>
+    <span>{{ selection().count }} selected</span>
+    <div style="height: 440px">
+      <eg-grid [grid]="grid" />
+    </div>
+  `,
+})
+export class Demo {
+  readonly api = signal<GridAPI<Employee> | null>(null)
+
+  readonly grid = injectCreateGrid<Employee>({
+    modules: [SelectionModule],
+    columns: [
+      { field: 'name', header: 'Name', size: { flex: 2 } },
+      { field: 'department', header: 'Department', size: { flex: 1.5 } },
+      { field: 'role', header: 'Role', size: { flex: 1.5 } },
+    ],
+    data: employees,
+    selection: { mode: 'multiple' },
+    events: { onReady: (a) => this.api.set(a) },
+  })
+  readonly selection = injectSelectionState(this.grid)
+}
+```
 
 :::
 
@@ -578,7 +681,7 @@ TODO
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | "3 selected" badge shows the wrong count after filtering | Counting checked DOM checkboxes instead of reading the API | Use `api.getSelectedIds().size` (or `.length` on `getSelectedRows()`) as the source of truth |
-| `selectRow('42')` does nothing | The ID passed doesn't match any row's `rowId` | Double-check your `rowId` setting (see [Chapter 01](/docs/getting-started#what-is-rowid-important)) — a mismatched type (`42` vs `'42'`) also silently fails to match |
+| `selectRow('42')` does nothing | The ID passed doesn't match any row's `rowId` | Double-check your `rowId` setting (see [Getting Started](/docs/getting-started#what-is-rowid-important)) — a mismatched type (`42` vs `'42'`) also silently fails to match |
 | Clicking a row toggles selection when it shouldn't | `selectOnRowClick` defaults to `true` | Set `selectOnRowClick: false` (optionally with `checkboxOnly: true`) if rows should only select via their checkbox |
 | "Select all" selected far more rows than expected | `selectAllScope: 'all'` selects every *filtered* row, not just the visible page | Use the default `'page'` scope, or make the scope explicit in your UI copy ("Select all 240 results") so it isn't a surprise |
 
@@ -589,7 +692,7 @@ TODO
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | "3 selected" badge shows the wrong count after filtering | Counting checked DOM checkboxes instead of reading the API/composable | Use `api.getSelectedIds().size` or `useSelectionState(grid).value.count` as the source of truth |
-| `selectRow('42')` does nothing | The ID passed doesn't match any row's `rowId` | Double-check your `rowId` setting (see [Chapter 01](/docs/getting-started#what-is-rowid-important)) — a mismatched type (`42` vs `'42'`) also silently fails to match |
+| `selectRow('42')` does nothing | The ID passed doesn't match any row's `rowId` | Double-check your `rowId` setting (see [Getting Started](/docs/getting-started#what-is-rowid-important)) — a mismatched type (`42` vs `'42'`) also silently fails to match |
 | Clicking a row toggles selection when it shouldn't | `selectOnRowClick` defaults to `true` | Set `selectOnRowClick: false` (optionally with `checkboxOnly: true`) if rows should only select via their checkbox |
 | "Select all" selected far more rows than expected | `selectAllScope: 'all'` selects every *filtered* row, not just the visible page | Use the default `'page'` scope, or make the scope explicit in your UI copy ("Select all 240 results") so it isn't a surprise |
 
@@ -600,7 +703,7 @@ TODO
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | "3 selected" badge shows the wrong count after filtering | Counting checked DOM checkboxes instead of reading the API/store | Use `api.getSelectedIds().size` or subscribe to `grid.kernel.store` on the `'selection'` namespace as the source of truth |
-| `selectRow('42')` does nothing | The ID passed doesn't match any row's `rowId` | Double-check your `rowId` setting (see [Chapter 01](/docs/getting-started#what-is-rowid-important)) — a mismatched type (`42` vs `'42'`) also silently fails to match |
+| `selectRow('42')` does nothing | The ID passed doesn't match any row's `rowId` | Double-check your `rowId` setting (see [Getting Started](/docs/getting-started#what-is-rowid-important)) — a mismatched type (`42` vs `'42'`) also silently fails to match |
 | Clicking a row toggles selection when it shouldn't | `selectOnRowClick` defaults to `true` | Set `selectOnRowClick: false` (optionally with `checkboxOnly: true`) if rows should only select via their checkbox |
 | "Select all" selected far more rows than expected | `selectAllScope: 'all'` selects every *filtered* row, not just the visible page | Use the default `'page'` scope, or make the scope explicit in your UI copy ("Select all 240 results") so it isn't a surprise |
 
@@ -611,7 +714,7 @@ TODO
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | "3 selected" badge shows the wrong count after filtering | Counting checked DOM checkboxes instead of reading the API/store | Use `api.getSelectedIds().size` or `storeNamespace(grid, 'selection').current.count` as the source of truth |
-| `selectRow('42')` does nothing | The ID passed doesn't match any row's `rowId` | Double-check your `rowId` setting (see [Chapter 01](/docs/getting-started#what-is-rowid-important)) — a mismatched type (`42` vs `'42'`) also silently fails to match |
+| `selectRow('42')` does nothing | The ID passed doesn't match any row's `rowId` | Double-check your `rowId` setting (see [Getting Started](/docs/getting-started#what-is-rowid-important)) — a mismatched type (`42` vs `'42'`) also silently fails to match |
 | Clicking a row toggles selection when it shouldn't | `selectOnRowClick` defaults to `true` | Set `selectOnRowClick: false` (optionally with `checkboxOnly: true`) if rows should only select via their checkbox |
 | "Select all" selected far more rows than expected | `selectAllScope: 'all'` selects every *filtered* row, not just the visible page | Use the default `'page'` scope, or make the scope explicit in your UI copy ("Select all 240 results") so it isn't a surprise |
 
@@ -622,7 +725,7 @@ TODO
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | "3 selected" badge shows the wrong count after filtering | Counting checked DOM checkboxes instead of reading the API/signal | Use `api.getSelectedIds().size` or `injectSelectionState(grid)().count` as the source of truth |
-| `selectRow('42')` does nothing | The ID passed doesn't match any row's `rowId` | Double-check your `rowId` setting (see [Chapter 01](/docs/getting-started#what-is-rowid-important)) — a mismatched type (`42` vs `'42'`) also silently fails to match |
+| `selectRow('42')` does nothing | The ID passed doesn't match any row's `rowId` | Double-check your `rowId` setting (see [Getting Started](/docs/getting-started#what-is-rowid-important)) — a mismatched type (`42` vs `'42'`) also silently fails to match |
 | Clicking a row toggles selection when it shouldn't | `selectOnRowClick` defaults to `true` | Set `selectOnRowClick: false` (optionally with `checkboxOnly: true`) if rows should only select via their checkbox |
 | "Select all" selected far more rows than expected | `selectAllScope: 'all'` selects every *filtered* row, not just the visible page | Use the default `'page'` scope, or make the scope explicit in your UI copy ("Select all 240 results") so it isn't a surprise |
 

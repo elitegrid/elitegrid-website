@@ -12,11 +12,11 @@ A plain-English dictionary of every term used in this manual. Skim it once, then
 
 **Core engine / kernel** The framework-agnostic "brain" that actually holds your data and runs sorting, filtering, pagination, selection, and editing. `createGrid()` builds one. The adapter draws it on screen. Also called the **engine** or **kernel**.
 
-**`createGrid(options)`** The function that builds the engine from your `columns`, `data`, and feature options. Call it **once**, at module scope (outside the component), so it isn't rebuilt on every render. (See [Chapter 01](/docs/getting-started).)
+**`createGrid(options)`** The function that builds the engine from your `columns`, `data`, and feature options. Call it **once**, at module scope (outside the component), so it isn't rebuilt on every render. (See [Getting Started](/docs/getting-started).)
 
 **`<Grid>`** The single React component you render. It takes the engine via `grid={grid}` and draws the header, rows, scrollbars, and pagination bar. It fills its parent, so the parent needs a height.
 
-**Grid API** The "remote control" object full of methods (`api.setPage()`, `api.exportCSV()`, …) for driving the grid from your own code. You receive it from the `onReady` event. (See [Chapter 12](/docs/grid-api).)
+**Grid API** The "remote control" object full of methods (`api.setPage()`, `api.exportCSV()`, …) for driving the grid from your own code. You receive it from the `onReady` event. (See [The Grid API](/docs/grid-api).)
 
 :::
 
@@ -26,13 +26,13 @@ A plain-English dictionary of every term used in this manual. Skim it once, then
 
 **Core engine / kernel** The framework-agnostic "brain" that actually holds your data and runs sorting, filtering, pagination, selection, and editing. `createGrid()` builds one. The adapter draws it on screen. Also called the **engine** or **kernel**.
 
-**`createGrid(options)`** The function that builds the engine from your `columns`, `data`, and feature options. Safe to call directly in `<script setup>` — it only runs once per component instance. (See [Chapter 01](/docs/getting-started).)
+**`createGrid(options)`** The function that builds the engine from your `columns`, `data`, and feature options. Safe to call directly in `<script setup>` — it only runs once per component instance. (See [Getting Started](/docs/getting-started).)
 
 **`useCreateGrid(options)`** The same as `createGrid()`, but it also destroys the engine automatically when the component unmounts — the recommended default for grids inside components that come and go (routes, modals, tabs).
 
 **`<Grid>`** The single Vue component you render, bound to the engine via `:grid="grid"`. It draws the header, rows, scrollbars, and pagination bar. It fills its parent, so the parent needs a height.
 
-**Grid API** The "remote control" object full of methods (`api.setPage()`, `api.exportCSV()`, …) for driving the grid from your own code. You receive it from the `onReady` event. (See [Chapter 12](/docs/grid-api).)
+**Grid API** The "remote control" object full of methods (`api.setPage()`, `api.exportCSV()`, …) for driving the grid from your own code. You receive it from the `onReady` event. (See [The Grid API](/docs/grid-api).)
 
 :::
 
@@ -44,19 +44,19 @@ A plain-English dictionary of every term used in this manual. Skim it once, then
 
 **Core engine / kernel** The "brain" that holds your data and runs sorting, filtering, pagination, selection, and editing. `createGrid()` builds one. `mount()` draws it on screen. Also called the **engine** or **kernel**, and reachable at `grid.kernel`.
 
-**`createGrid(options)`** The function that builds the engine from your `columns`, `data`, and feature options. Returns a plain `GridInstance` object — call it once, wherever your script starts. (See [Chapter 01](/docs/getting-started).)
+**`createGrid(options)`** The function that builds the engine from your `columns`, `data`, and feature options. Returns a plain `GridInstance` object — call it once, wherever your script starts. (See [Getting Started](/docs/getting-started).)
 
-**`mount(grid, container)`** The function that draws the engine into a DOM element — the header, rows, scrollbars, and pagination bar. It fills its container, so the container needs a height. Returns a **dispose function**. (See [Chapter 01](/docs/getting-started).)
+**`mount(grid, container)`** The function that draws the engine into a DOM element — the header, rows, scrollbars, and pagination bar. It fills its container, so the container needs a height. Returns a **dispose function**. (See [Getting Started](/docs/getting-started).)
 
-**Dispose function** The function `mount()` returns. Calling it removes the grid's DOM and view listeners; pass `{ destroyOnDispose: true }` to `mount()` if you also want it to tear down the engine itself. (See [Chapter 12](/docs/grid-api#cleaning-up).)
+**Dispose function** The function `mount()` returns. Calling it removes the grid's DOM and view listeners; pass `{ destroyOnDispose: true }` to `mount()` if you also want it to tear down the engine itself. (See [The Grid API](/docs/grid-api#cleaning-up).)
 
-**`buildGridAPI(grid)`** Builds a [Grid API](#grid-api) object directly from a `GridInstance`, synchronously, any time — the alternative to waiting for `onReady`. (See [Chapter 12](/docs/grid-api).)
+**`buildGridAPI(grid)`** Builds a [Grid API](#grid-api) object directly from a `GridInstance`, synchronously, any time — the alternative to waiting for `onReady`. (See [The Grid API](/docs/grid-api).)
 
-**Grid API** The "remote control" object full of methods (`api.setPage()`, `api.exportCSV()`, …) for driving the grid from your own code. Get it via `buildGridAPI(grid)` or the `onReady` event. (See [Chapter 12](/docs/grid-api).)
+**Grid API** The "remote control" object full of methods (`api.setPage()`, `api.exportCSV()`, …) for driving the grid from your own code. Get it via `buildGridAPI(grid)` or the `onReady` event. (See [The Grid API](/docs/grid-api).)
 
-**Event bus (`grid.kernel.eventBus`)** The engine's internal publish/subscribe system. `.on(event, handler)` subscribes and returns an `unsubscribe` function; `GridEvent` is the enum of event names it emits. The `events` object passed to `createGrid()` is a friendlier layer on top of a subset of these. (See [Chapter 11](/docs/events#going-lower-level-the-event-bus).)
+**Event bus (`grid.kernel.eventBus`)** The engine's internal publish/subscribe system. `.on(event, handler)` subscribes and returns an `unsubscribe` function; `GridEvent` is the enum of event names it emits. The `events` object passed to `createGrid()` is a friendlier layer on top of a subset of these. (See [Events](/docs/events#going-lower-level-the-event-bus).)
 
-**Data store (`grid.kernel.store`)** The engine's state container, split into **namespaces** (`selection`, `paginated`, `sorted`, …). `.read(namespace)` gives a one-off snapshot; `.subscribe(namespace, callback)` calls you back on every change and returns an `unsubscribe` function. The vanilla way to keep your own UI in sync with grid state. (See [Chapter 12](/docs/grid-api#the-data-store-advanced).)
+**Data store (`grid.kernel.store`)** The engine's state container, split into **namespaces** (`selection`, `paginated`, `sorted`, …). `.read(namespace)` gives a one-off snapshot; `.subscribe(namespace, callback)` calls you back on every change and returns an `unsubscribe` function. The vanilla way to keep your own UI in sync with grid state. (See [The Grid API](/docs/grid-api#the-data-store-advanced).)
 
 :::
 
@@ -66,13 +66,13 @@ A plain-English dictionary of every term used in this manual. Skim it once, then
 
 **Core engine / kernel** The framework-agnostic "brain" that actually holds your data and runs sorting, filtering, pagination, selection, and editing. `createGrid()` builds one. The adapter draws it on screen. Also called the **engine** or **kernel**.
 
-**`useCreateGrid(options)`** Builds the engine from your `columns`, `data`, and feature options, and destroys it when the component is destroyed. Call it during component initialisation. (See [Chapter 01](/docs/getting-started).)
+**`useCreateGrid(options)`** Builds the engine from your `columns`, `data`, and feature options, and destroys it when the component is destroyed. Call it during component initialisation. (See [Getting Started](/docs/getting-started).)
 
 **`createGrid(options)`** The same, without the automatic teardown — for a grid that must outlive one component. Destroy it yourself with `grid.kernel.destroy()`.
 
 **`<Grid>`** The single Svelte component you render, as `<Grid {grid} />`. It draws the header, rows, scrollbars, and pagination bar. It fills its parent, so the parent needs a height.
 
-**Grid API** The "remote control" object full of methods (`api.setPage()`, `api.exportCSV()`, …) for driving the grid from your own code. You receive it from the `onReady` event. (See [Chapter 12](/docs/grid-api).)
+**Grid API** The "remote control" object full of methods (`api.setPage()`, `api.exportCSV()`, …) for driving the grid from your own code. You receive it from the `onReady` event. (See [The Grid API](/docs/grid-api).)
 
 :::
 
@@ -82,45 +82,45 @@ A plain-English dictionary of every term used in this manual. Skim it once, then
 
 **Core engine / kernel** The framework-agnostic "brain" that actually holds your data and runs sorting, filtering, pagination, selection, and editing. `createGrid()` builds one. The adapter draws it on screen. Also called the **engine** or **kernel**.
 
-**`injectCreateGrid(options)`** Builds the engine from your `columns`, `data`, and feature options, and destroys it with the injection context that created it. Call it in a field initialiser or the constructor. (See [Chapter 01](/docs/getting-started).)
+**`injectCreateGrid(options)`** Builds the engine from your `columns`, `data`, and feature options, and destroys it with the injection context that created it. Call it in a field initialiser or the constructor. (See [Getting Started](/docs/getting-started).)
 
 **`createGrid(options)`** The same, without the automatic teardown — for a grid that lives in a service or must outlive one component. Destroy it yourself with `grid.kernel.destroy()`.
 
 **`<eg-grid>`** The single Angular component you render, as `<eg-grid [grid]="grid" />`. Import `Grid` into your standalone component to use it. It draws the header, rows, scrollbars, and pagination bar. It fills its parent, so the parent needs a height.
 
-**Grid API** The "remote control" object full of methods (`api.setPage()`, `api.exportCSV()`, …) for driving the grid from your own code. You receive it from the `onReady` event. (See [Chapter 12](/docs/grid-api).)
+**Grid API** The "remote control" object full of methods (`api.setPage()`, `api.exportCSV()`, …) for driving the grid from your own code. You receive it from the `onReady` event. (See [The Grid API](/docs/grid-api).)
 
 :::
 
-**Column definition (`ColumnDef`)** One object in the `columns` array describing a single column. Uses **grouped config**: related settings live under `size`, `display`, `sort`, `filter`, `edit`, and `value`. (See [Chapter 02](/docs/columns).)
+**Column definition (`ColumnDef`)** One object in the `columns` array describing a single column. Uses **grouped config**: related settings live under `size`, `display`, `sort`, `filter`, `edit`, and `value`. (See [Columns](/docs/columns).)
 
 **Grouped config** EliteGrid's style of nesting a column's many settings into named groups so autocomplete stays tidy. `size: { width: 80 }` rather than a flat `width: 80`.
 
 **`field`** The property name a column reads from each row (`row.salary`). It doubles as the column's **unique ID** in API calls. Every column needs a distinct `field`.
 
-**`rowId`** Tells the grid which field uniquely identifies a row (defaults to `id`). Used to track selection, edits, and re-renders. Can be a field name or a function. (See [Chapter 01](/docs/getting-started#what-is-rowid-important).)
+**`rowId`** Tells the grid which field uniquely identifies a row (defaults to `id`). Used to track selection, edits, and re-renders. Can be a field name or a function. (See [Getting Started](/docs/getting-started#what-is-rowid-important).)
 
 **Pinning (freezing)** Sticking a column to the left or right edge so it stays put while the rest scroll sideways — like "freeze panes" in a spreadsheet.
 
 **`flex`** A column width that grows/shrinks to share leftover space, weighted against other flex columns (`flex: 2` gets twice the share of `flex: 1`). The counterpart to a fixed pixel `width`.
 
-**Comparator** A function `(a, b) => number` that decides the order of two values when sorting: negative if `a` comes first, positive if `b` does, `0` if equal. Used for custom sort orders. (See [Chapter 03](/docs/sorting).)
+**Comparator** A function `(a, b) => number` that decides the order of two values when sorting: negative if `a` comes first, positive if `b` does, `0` if equal. Used for custom sort orders. (See [Sorting](/docs/sorting).)
 
 **Sort model** An array of `{ columnId, direction }` describing the current sort. The array order is the priority (primary sort first, then tie-breakers).
 
 **Operator** The *kind* of comparison a filter performs: *contains*, *equals*, *greater than*, *between*, etc. Different data types offer different operators.
 
-**Filter model** An object keyed by column `field` describing the active filters, each `{ type, operator, value }`. (See [Chapter 04](/docs/filtering).)
+**Filter model** An object keyed by column `field` describing the active filters, each `{ type, operator, value }`. (See [Filtering](/docs/filtering).)
 
 **Popover** The small floating panel anchored to the funnel icon that holds a column's filter controls.
 
 **Debounce** Waiting until the user stops typing before reacting, so the grid filters once instead of on every keystroke. Controlled by `filtering.debounceMs`.
 
-**Page / page size** A *page* is one screenful of rows; *page size* is how many rows per page. Pagination splits the data into pages with navigation controls. (See [Chapter 05](/docs/pagination).)
+**Page / page size** A *page* is one screenful of rows; *page size* is how many rows per page. Pagination splits the data into pages with navigation controls. (See [Pagination](/docs/pagination).)
 
-**Selection** The grid's private list of which row IDs are currently ticked. Reading it lets you act on chosen rows (delete, export, etc.). Modes: `none`, `single`, `multiple`. (See [Chapter 06](/docs/selection).)
+**Selection** The grid's private list of which row IDs are currently ticked. Reading it lets you act on chosen rows (delete, export, etc.). Modes: `none`, `single`, `multiple`. (See [Row Selection](/docs/selection).)
 
-**Inline editing** Changing a cell's value in place — the cell becomes an input — rather than in a separate form. Has a **start → commit → cancel** lifecycle. (See [Chapter 07](/docs/editing).)
+**Inline editing** Changing a cell's value in place — the cell becomes an input — rather than in a separate form. Has a **start → commit → cancel** lifecycle. (See [Inline Editing](/docs/editing).)
 
 **Parser** An editor function that converts the raw string from an `<input>` into your data's real type (e.g. `"42"` → `42`). Without it, number fields can end up as strings.
 
@@ -130,21 +130,21 @@ A plain-English dictionary of every term used in this manual. Skim it once, then
 
 **`exportFormatter`** A separate formatter used only for CSV export, for when the on-screen format is bad for spreadsheets (`$50,000` → `50000`).
 
-**Getter / setter (`value` group)** A `getter` reads a value out of a row (for nested or computed columns); a `setter` writes one back (for editing nested data). (See [Chapter 08](/docs/formatting-values).)
+**Getter / setter (`value` group)** A `getter` reads a value out of a row (for nested or computed columns); a `setter` writes one back (for editing nested data). (See [Formatting Cell Values](/docs/formatting-values).)
 
 **Pipeline** The internal sequence your rows pass through: *raw → filter → sort → paginate → displayed*. `getData()` reads the start; `getDisplayedRows()` reads the end.
 
-**Virtualization** Rendering only the rows visible in the viewport (plus a buffer) and recycling them as you scroll, so even a million rows stay fast. Always on. (See [Chapter 14](/docs/performance).)
+**Virtualization** Rendering only the rows visible in the viewport (plus a buffer) and recycling them as you scroll, so even a million rows stay fast. Always on. (See [Performance & Large Data](/docs/performance).)
 
 **Viewport** The visible, scrollable window onto the data — usually a few dozen rows.
 
 **Buffer (`scroll.bufferSize`)** Extra rows rendered just outside the viewport so scrolling doesn't flash blank.
 
-**`dataSource`** An object with a `getRows` method used instead of `data` when rows are too large to load at once. `getRows` runs on mount and on `refreshData()`; with `InfiniteScrollModule` it also runs once per block as the user scrolls. (See [Chapter 14](/docs/performance#server-side-data-with-datasource).)
+**`dataSource`** An object with a `getRows` method used instead of `data` when rows are too large to load at once. `getRows` runs on mount and on `refreshData()`; with `InfiniteScrollModule` it also runs once per block as the user scrolls. (See [Performance & Large Data](/docs/performance#server-side-data-with-datasource).)
 
-**Announcement** A short spoken message pushed to a screen reader when something changes ("Sorted by name, ascending"). Configurable and translatable. (See [Chapter 13](/docs/accessibility).)
+**Announcement** A short spoken message pushed to a screen reader when something changes ("Sorted by name, ascending"). Configurable and translatable. (See [Accessibility](/docs/accessibility).)
 
-**Empty state / loading state / error state** Full-grid **overlays** shown when there are no rows, while data is loading, or when a data source fails. (See [Chapter 09](/docs/appearance).)
+**Empty state / loading state / error state** Full-grid **overlays** shown when there are no rows, while data is loading, or when a data source fails. (See [Appearance & Theming](/docs/appearance).)
 
 ::: vanilla
 
@@ -213,7 +213,7 @@ A plain-English dictionary of every term used in this manual. Skim it once, then
 
 **Serializable** Able to be turned into a string (via `JSON.stringify`) and back, so it can be stored or sent over the network. The column-state object is serializable.
 
-**CSV (Comma-Separated Values)** A plain-text table format — one line per row, cells separated by commas — that every spreadsheet program opens. (See [Chapter 10](/docs/export).)
+**CSV (Comma-Separated Values)** A plain-text table format — one line per row, cells separated by commas — that every spreadsheet program opens. (See [Exporting to CSV](/docs/export).)
 
 **Delimiter** The character placed between cells in a CSV (a comma by default; sometimes `;` or a tab `\t`).
 
@@ -257,9 +257,9 @@ A plain-English dictionary of every term used in this manual. Skim it once, then
 
 **`useMemo`** A hook that remembers a computed value across renders — one way to create a grid *inside* a component without rebuilding it every render.
 
-**`updateEvents`** A grid method that re-registers event handlers, used to fix **stale closures** so handlers always see current React state. (See [Chapter 11](/docs/events).)
+**`updateEvents`** A grid method that re-registers event handlers, used to fix **stale closures** so handlers always see current React state. (See [Events](/docs/events).)
 
-**`updateAppearance`** A grid method that changes `appearance` options (theme, density, row height, …) after the grid has already been created — handy for syncing the grid to an app-wide theme toggle. (See [Chapter 09](/docs/appearance#following-the-sites-own-theme-toggle).)
+**`updateAppearance`** A grid method that changes `appearance` options (theme, density, row height, …) after the grid has already been created — handy for syncing the grid to an app-wide theme toggle. (See [Appearance & Theming](/docs/appearance#following-the-sites-own-theme-toggle).)
 
 **Reactive** A value that automatically re-renders your component when it changes (as opposed to a one-off snapshot from an API `get…` method).
 
@@ -275,9 +275,9 @@ A plain-English dictionary of every term used in this manual. Skim it once, then
 
 **Composition API** Vue's function-based way of writing components (`ref`, `computed`, `watch`, composables…), used throughout this manual via `<script setup>`. The older, alternative style is the Options API, not used here.
 
-**`<script setup>`** The concise syntax for writing a component's Composition API code. Crucially, it runs **once** per component instance — not on every re-render — which is why `createGrid()` is safe to call directly inside it. (See [Chapter 01](/docs/getting-started#why-is-this-safe-in-script-setup-unlike-some-other-frameworks).)
+**`<script setup>`** The concise syntax for writing a component's Composition API code. Crucially, it runs **once** per component instance — not on every re-render — which is why `createGrid()` is safe to call directly inside it. (See [Getting Started](/docs/getting-started#why-is-this-safe-in-script-setup-unlike-some-other-frameworks).)
 
-**`ref`** A small reactive container with a `.value` property. Templates unwrap it automatically (`{{ myRef }}` instead of `{{ myRef.value }}`); script code must use `.value` explicitly. Because a `ref` is a container rather than a raw value, closures that read `.value` always see the current data — see [Chapter 11](/docs/events#reading-component-state-inside-a-handler--vue-makes-this-easy).
+**`ref`** A small reactive container with a `.value` property. Templates unwrap it automatically (`{{ myRef }}` instead of `{{ myRef.value }}`); script code must use `.value` explicitly. Because a `ref` is a container rather than a raw value, closures that read `.value` always see the current data — see [Events](/docs/events#reading-component-state-inside-a-handler--vue-makes-this-easy).
 
 **`computed`** A `ref`-like value derived from other reactive state, recalculated automatically when its dependencies change.
 
@@ -285,7 +285,7 @@ A plain-English dictionary of every term used in this manual. Skim it once, then
 
 **`watch` / `watchEffect`** Composition API functions that run a callback when reactive state changes — Vue's equivalent of "run this side effect when X updates".
 
-**`onMounted` / `onBeforeUnmount`** Lifecycle hooks that run code after the component is inserted into the page, or just before it's removed — used here to subscribe to and unsubscribe from grid events (see [Chapter 13](/docs/accessibility#listening-to-announcements-yourself)).
+**`onMounted` / `onBeforeUnmount`** Lifecycle hooks that run code after the component is inserted into the page, or just before it's removed — used here to subscribe to and unsubscribe from grid events (see [Accessibility](/docs/accessibility#listening-to-announcements-yourself)).
 
 **Composable** A function whose name conventionally starts with `use…` that packages up reactive logic for reuse — EliteGrid's state composables (`usePaginationState`, `useSelectionState`, …) let you read live grid state. Vue's version of what other frameworks call a "hook".
 
@@ -311,7 +311,7 @@ A plain-English dictionary of every term used in this manual. Skim it once, then
 
 **Bundler** A build tool (Vite, webpack, esbuild, …) that combines your JavaScript files and `npm` dependencies into files a browser can load efficiently. Optional — `@elitegrid/vanilla` also ships a browser-ready build for use without one.
 
-**Namespace (store)** One named slice of `grid.kernel.store`'s state — `selection`, `paginated`, `sorted`, and so on — each independently readable and subscribable. (See [Chapter 12](/docs/grid-api#the-data-store-advanced).)
+**Namespace (store)** One named slice of `grid.kernel.store`'s state — `selection`, `paginated`, `sorted`, and so on — each independently readable and subscribable. (See [The Grid API](/docs/grid-api#the-data-store-advanced).)
 
 **Subscribe / unsubscribe** Registering a callback to be called every time a piece of state changes (`store.subscribe`, `eventBus.on`), and the matching call to stop (`unsubscribe()`, `off()`). Always pair the two — an unsubscribe you never call is a small, permanent memory leak.
 
@@ -335,7 +335,7 @@ A plain-English dictionary of every term used in this manual. Skim it once, then
 
 **Snippet** A reusable piece of markup declared with `{#snippet name(args)}`. A `cellRenderer` can return one to render a cell.
 
-**`storeNamespace(grid, name)`** EliteGrid's helper for reading live grid state. It returns an object whose `.current` always holds the latest value. (See [Chapter 12](/docs/grid-api).)
+**`storeNamespace(grid, name)`** EliteGrid's helper for reading live grid state. It returns an object whose `.current` always holds the latest value. (See [The Grid API](/docs/grid-api).)
 
 :::
 

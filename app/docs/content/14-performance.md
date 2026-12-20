@@ -41,7 +41,7 @@ const grid = createGrid<Row>({
 
 ## Pagination vs. virtualization
 
-You do **not** need pagination for performance — virtualization already handles huge datasets. Use pagination only if page-by-page navigation is the UX you want. See [Chapter 05](/docs/pagination).
+You do **not** need pagination for performance — virtualization already handles huge datasets. Use pagination only if page-by-page navigation is the UX you want. See [Pagination](/docs/pagination).
 
 ---
 
@@ -56,13 +56,13 @@ When `getRows` runs depends on how the grid is set up:
 | Setup | `getRows` is called |
 | --- | --- |
 | `dataSource` alone, or with pagination | Once on mount, and again on `api.refreshData()`. Changing page, sort or filter does **not** call it — the grid pages, sorts and filters the rows it already holds. |
-| `dataSource` + `InfiniteScrollModule` | Once per block as the user scrolls near the end, and again from the first block whenever the sort, filter or search changes. See [Chapter 21](/docs/live-data). |
+| `dataSource` + `InfiniteScrollModule` | Once per block as the user scrolls near the end, and again from the first block whenever the sort, filter or search changes. See [Live & Streaming Data](/docs/live-data). |
 
 So for a dataset too big to download at once, use infinite scroll. A paginated `dataSource` grid loads one result set and pages through it in the browser; there is no server-side row model that fetches page 2 when the user clicks Next.
 
 > The grid always sorts and filters the rows it holds, and there is no mode that turns that off. Honouring `sortModel` and `filterModel` in `getRows` decides **which rows** come back; with infinite scroll it is what keeps the next block consistent with the ones already loaded.
 
-> **`async` and `Promise` (used below).** Fetching from a server takes time, so `getRows` is marked `async` and returns a `Promise` — a placeholder for "a value that will arrive later". The `await` keyword pauses inside the function until the network response comes back. The grid shows its loading overlay (see [Chapter 09](/docs/appearance#loading-state)) while it waits.
+> **`async` and `Promise` (used below).** Fetching from a server takes time, so `getRows` is marked `async` and returns a `Promise` — a placeholder for "a value that will arrive later". The `await` keyword pauses inside the function until the network response comes back. The grid shows its loading overlay (see [Appearance & Theming](/docs/appearance#loading-state)) while it waits.
 
 A data source is any object with a `getRows` method — no special class or import required:
 
@@ -117,7 +117,7 @@ To re-fetch (e.g. after an external change), call `api.refreshData()`.
 
 ::: react
 
-- ✅ Create the grid **once** outside your component (the #1 mistake — see [Ch. 01](/docs/getting-started)).
+- ✅ Create the grid **once** outside your component (the #1 mistake — see [Getting Started](/docs/getting-started)).
 - ✅ Keep `formatter` functions cheap — they run for every visible cell on every scroll frame. Avoid heavy work or object allocation inside them.
 - ✅ Set a unique `rowId` so the grid can track rows efficiently.
 - ✅ For data too big to download at once, use a `dataSource` with `InfiniteScrollModule` so rows arrive in blocks.
@@ -128,7 +128,7 @@ To re-fetch (e.g. after an external change), call `api.refreshData()`.
 
 ::: vue
 
-- ✅ Create the grid **once**, directly in `<script setup>` — not inside a `computed` or `watchEffect` that reruns (see [Ch. 01](/docs/getting-started)).
+- ✅ Create the grid **once**, directly in `<script setup>` — not inside a `computed` or `watchEffect` that reruns (see [Getting Started](/docs/getting-started)).
 - ✅ Keep `formatter` functions cheap — they run for every visible cell on every scroll frame. Avoid heavy work or object allocation inside them.
 - ✅ Set a unique `rowId` so the grid can track rows efficiently.
 - ✅ For data too big to download at once, use a `dataSource` with `InfiniteScrollModule` so rows arrive in blocks.
@@ -145,7 +145,7 @@ To re-fetch (e.g. after an external change), call `api.refreshData()`.
 - ✅ For data too big to download at once, use a `dataSource` with `InfiniteScrollModule` so rows arrive in blocks.
 - ✅ Debounce `onScrollChange` if you do work in it — it fires very frequently.
 - ✅ Selecting one row only re-renders that row, not the whole grid — so selection stays cheap even with huge datasets.
-- ✅ Call `mount()`'s dispose function (with `{ destroyOnDispose: true }`) when a grid's container leaves the page — a leaked engine keeps its event bus and store subscriptions alive in memory. See [Chapter 12](/docs/grid-api#cleaning-up).
+- ✅ Call `mount()`'s dispose function (with `{ destroyOnDispose: true }`) when a grid's container leaves the page — a leaked engine keeps its event bus and store subscriptions alive in memory. See [The Grid API](/docs/grid-api#cleaning-up).
 
 :::
 
@@ -196,7 +196,7 @@ Before optimizing anything, confirm there's actually a problem and find where it
 ::: vanilla
 
 - **Browser DevTools → Performance tab.** Record a session while scrolling and interacting with the grid. Smooth scrolling shows up as a steady ~60 frames per second; janky scrolling shows long yellow ("scripting") bars between frames.
-- **Browser DevTools → Memory tab.** If a page that repeatedly mounts/unmounts grids (a tab switcher, a modal) grows in memory over time, take two heap snapshots a few open/close cycles apart and diff them — a rising count of detached DOM nodes or listeners usually means a missing `dispose({ destroyOnDispose: true })` call (see [Chapter 12](/docs/grid-api#cleaning-up)).
+- **Browser DevTools → Memory tab.** If a page that repeatedly mounts/unmounts grids (a tab switcher, a modal) grows in memory over time, take two heap snapshots a few open/close cycles apart and diff them — a rising count of detached DOM nodes or listeners usually means a missing `dispose({ destroyOnDispose: true })` call (see [The Grid API](/docs/grid-api#cleaning-up)).
 - **Suspect `formatter`/`cellClass`/`customFilter` first.** These run per-cell, per-row respectively, on every relevant render — they're the most common source of a slowdown that looks like "the grid is slow" but is actually "my function is slow." Comment one out temporarily to confirm before rewriting anything.
 
 :::
@@ -225,7 +225,7 @@ Before optimizing anything, confirm there's actually a problem and find where it
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| Typing in a filter box feels laggy | `debounceMs` too low, or a heavy `customFilter`/`formatter` | Raise `debounceMs` (see [Chapter 04](/docs/filtering)); keep formatters and custom filters cheap |
+| Typing in a filter box feels laggy | `debounceMs` too low, or a heavy `customFilter`/`formatter` | Raise `debounceMs` (see [Filtering](/docs/filtering)); keep formatters and custom filters cheap |
 | Grid "freezes" briefly on first load with huge `data` | Loading the *entire* dataset into the browser at once | Switch to a `dataSource` with `InfiniteScrollModule` so rows arrive in blocks as the user scrolls |
 | Scrolling shows blank flashes | `scroll.bufferSize` too low for how fast users scroll | Raise `bufferSize` (see above) |
 | App feels slow even when the grid is idle | Grid was re-created on every render (`createGrid` inside the component) | Move `createGrid()` to module scope — this is the single most common cause of *all* grid performance complaints |
@@ -237,7 +237,7 @@ Before optimizing anything, confirm there's actually a problem and find where it
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| Typing in a filter box feels laggy | `debounceMs` too low, or a heavy `customFilter`/`formatter` | Raise `debounceMs` (see [Chapter 04](/docs/filtering)); keep formatters and custom filters cheap |
+| Typing in a filter box feels laggy | `debounceMs` too low, or a heavy `customFilter`/`formatter` | Raise `debounceMs` (see [Filtering](/docs/filtering)); keep formatters and custom filters cheap |
 | Grid "freezes" briefly on first load with huge `data` | Loading the *entire* dataset into the browser at once | Switch to a `dataSource` with `InfiniteScrollModule` so rows arrive in blocks as the user scrolls |
 | Scrolling shows blank flashes | `scroll.bufferSize` too low for how fast users scroll | Raise `bufferSize` (see above) |
 | App feels slow even when the grid is idle | Grid was re-created repeatedly (`createGrid` called inside a `computed`/`watchEffect` that keeps re-running) | Call `createGrid()`/`useCreateGrid()` once, directly in `<script setup>` — this is the single most common cause of *all* grid performance complaints |
@@ -249,7 +249,7 @@ Before optimizing anything, confirm there's actually a problem and find where it
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| Typing in a filter box feels laggy | `debounceMs` too low, or a heavy `customFilter`/`formatter` | Raise `debounceMs` (see [Chapter 04](/docs/filtering)); keep formatters and custom filters cheap |
+| Typing in a filter box feels laggy | `debounceMs` too low, or a heavy `customFilter`/`formatter` | Raise `debounceMs` (see [Filtering](/docs/filtering)); keep formatters and custom filters cheap |
 | Grid "freezes" briefly on first load with huge `data` | Loading the *entire* dataset into the browser at once | Switch to a `dataSource` with `InfiniteScrollModule` so rows arrive in blocks as the user scrolls |
 | Scrolling shows blank flashes | `scroll.bufferSize` too low for how fast users scroll | Raise `bufferSize` (see above) |
 | Memory grows every time a tab/modal with a grid is reopened | `mount()`'s dispose function was called without `{ destroyOnDispose: true }`, or wasn't called at all | Store the dispose function and call it with `destroyOnDispose: true` before mounting a fresh grid into the same spot |
@@ -261,7 +261,7 @@ Before optimizing anything, confirm there's actually a problem and find where it
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| Typing in a filter box feels laggy | `debounceMs` too low, or a heavy `customFilter`/`formatter` | Raise `debounceMs` (see [Chapter 04](/docs/filtering)); keep formatters and custom filters cheap |
+| Typing in a filter box feels laggy | `debounceMs` too low, or a heavy `customFilter`/`formatter` | Raise `debounceMs` (see [Filtering](/docs/filtering)); keep formatters and custom filters cheap |
 | Grid "freezes" briefly on first load with huge `data` | Loading the *entire* dataset into the browser at once | Switch to a `dataSource` with `InfiniteScrollModule` so rows arrive in blocks as the user scrolls |
 | Scrolling shows blank flashes | `scroll.bufferSize` too low for how fast users scroll | Raise `bufferSize` (see above) |
 | Memory grows every time a route/modal with a grid is reopened | The grid was built with plain `createGrid()` and never destroyed | Use `useCreateGrid()`, which destroys it with the component, or call `grid.kernel.destroy()` in `onDestroy` |
@@ -272,7 +272,7 @@ Before optimizing anything, confirm there's actually a problem and find where it
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| Typing in a filter box feels laggy | `debounceMs` too low, or a heavy `customFilter`/`formatter` | Raise `debounceMs` (see [Chapter 04](/docs/filtering)); keep formatters and custom filters cheap |
+| Typing in a filter box feels laggy | `debounceMs` too low, or a heavy `customFilter`/`formatter` | Raise `debounceMs` (see [Filtering](/docs/filtering)); keep formatters and custom filters cheap |
 | Grid "freezes" briefly on first load with huge `data` | Loading the *entire* dataset into the browser at once | Switch to a `dataSource` with `InfiniteScrollModule` so rows arrive in blocks as the user scrolls |
 | Scrolling shows blank flashes | `scroll.bufferSize` too low for how fast users scroll | Raise `bufferSize` (see above) |
 | Memory grows every time a route/dialog with a grid is reopened | The grid was built with plain `createGrid()` (e.g. in a service) and never destroyed | Use `injectCreateGrid()`, which destroys it with its injection context, or call `grid.kernel.destroy()` yourself |

@@ -2,7 +2,7 @@
 
 Sorting arrives with **`SortModule`**. Register it and sorting is then on by default — click a column header to sort ascending, click again for descending, click a third time to clear. This chapter shows how to configure it.
 
-> **Register the module first.** A grid that never names `SortModule` (or `AllModules`, which contains it) has no sort behaviour at all: headers render, but clicking one does nothing and no sort arrow appears. That is deliberate — a feature you do not register is not in your bundle. See [Chapter 02 · Modules](/docs/modules).
+> **Register the module first.** A grid that never names `SortModule` (or `AllModules`, which contains it) has no sort behaviour at all: headers render, but clicking one does nothing and no sort arrow appears. That is deliberate — a feature you do not register is not in your bundle. See [Columns · Modules](/docs/modules).
 
 > **Jargon check — "ascending" vs "descending":** *Ascending* (`asc`) goes small → large: A→Z for text, 0→9 for numbers, oldest → newest for dates. *Descending* (`desc`) is the reverse. The little arrow in the header shows which way the column is currently sorted.
 
@@ -145,7 +145,7 @@ const current = api.getSortModel()
 api.clearSort()
 ```
 
-> `columnId` is the column's `field` (see [Chapter 02](/docs/columns)).
+> `columnId` is the column's `field` (see [Columns](/docs/columns)).
 
 ---
 
@@ -171,7 +171,7 @@ const grid = createGrid<User>({
 
 ## Sorting a computed value
 
-When a column reads its value through `value.getter` (see [Chapter 08](/docs/formatting-values#the-value-group--custom-data-access)) instead of a plain `field`, sorting still works the same way — the `comparator` (or the default sort) receives whatever the **getter returns**, not the raw row. That means you can sort by a value that doesn't exist anywhere in your data:
+When a column reads its value through `value.getter` (see [Formatting Cell Values](/docs/formatting-values#the-value-group--custom-data-access)) instead of a plain `field`, sorting still works the same way — the `comparator` (or the default sort) receives whatever the **getter returns**, not the raw row. That means you can sort by a value that doesn't exist anywhere in your data:
 
 ```ts
 {
@@ -457,13 +457,136 @@ mount(grid, gridEl)
 
 ::: svelte
 
-TODO
+Multi-column sort (hold **Shift** and click a second header) plus the custom `priority` comparator from earlier in this chapter, so `high → medium → low` sorts correctly instead of alphabetically. The button demonstrates the Grid API's `clearSort()`.
+
+```svelte
+<script lang="ts">
+  import { useCreateGrid, SortModule, Grid } from '@elitegrid/svelte'
+  import type { GridAPI } from '@elitegrid/svelte'
+
+  interface Task {
+    id: number
+    title: string
+    priority: 'high' | 'medium' | 'low'
+    assignee: string
+    dueInDays: number
+  }
+
+  const PRIORITY_ORDER = { high: 0, medium: 1, low: 2 }
+
+  const tasks: Task[] = [
+    { id: 1, title: 'Fix login bug', priority: 'high', assignee: 'Ada', dueInDays: 1 },
+    { id: 2, title: 'Write release notes', priority: 'low', assignee: 'Alan', dueInDays: 5 },
+    { id: 3, title: 'Review PR #482', priority: 'medium', assignee: 'Grace', dueInDays: 2 },
+    { id: 4, title: 'Update dependencies', priority: 'low', assignee: 'Ada', dueInDays: 7 },
+    { id: 5, title: 'Investigate slow query', priority: 'high', assignee: 'Grace', dueInDays: 1 },
+    { id: 6, title: 'Design onboarding flow', priority: 'medium', assignee: 'Alan', dueInDays: 4 },
+    { id: 7, title: 'Add dark mode toggle', priority: 'low', assignee: 'Grace', dueInDays: 10 },
+    { id: 8, title: 'Patch security vulnerability', priority: 'high', assignee: 'Alan', dueInDays: 1 },
+    { id: 9, title: 'Refactor auth module', priority: 'medium', assignee: 'Ada', dueInDays: 6 },
+    { id: 10, title: 'Write onboarding docs', priority: 'low', assignee: 'Grace', dueInDays: 8 },
+  ]
+
+  let api = $state<GridAPI<Task> | null>(null)
+
+  const grid = useCreateGrid<Task>({
+    modules: [SortModule],
+    columns: [
+      { field: 'title', header: 'Task', size: { flex: 2 } },
+      {
+        field: 'priority',
+        header: 'Priority',
+        sort: {
+          comparator: (a, b) =>
+            PRIORITY_ORDER[a as keyof typeof PRIORITY_ORDER] -
+            PRIORITY_ORDER[b as keyof typeof PRIORITY_ORDER],
+        },
+      },
+      { field: 'assignee', header: 'Assignee' },
+      { field: 'dueInDays', header: 'Due (days)' },
+    ],
+    data: tasks,
+    sorting: { multiSort: true },
+    events: { onReady: (a) => (api = a) },
+  })
+</script>
+
+<button onclick={() => api?.clearSort()}>Reset sort</button>
+<div style="height: 440px">
+  <Grid {grid} />
+</div>
+```
 
 :::
 
 ::: angular
 
-TODO
+Multi-column sort (hold **Shift** and click a second header) plus the custom `priority` comparator from earlier in this chapter, so `high → medium → low` sorts correctly instead of alphabetically. The button demonstrates the Grid API's `clearSort()`.
+
+```ts
+import { Component, signal } from '@angular/core'
+import { Grid, injectCreateGrid, SortModule } from '@elitegrid/angular'
+import type { GridAPI } from '@elitegrid/angular'
+
+interface Task {
+  id: number
+  title: string
+  priority: 'high' | 'medium' | 'low'
+  assignee: string
+  dueInDays: number
+}
+
+const PRIORITY_ORDER = { high: 0, medium: 1, low: 2 }
+
+const tasks: Task[] = [
+  { id: 1, title: 'Fix login bug', priority: 'high', assignee: 'Ada', dueInDays: 1 },
+  { id: 2, title: 'Write release notes', priority: 'low', assignee: 'Alan', dueInDays: 5 },
+  { id: 3, title: 'Review PR #482', priority: 'medium', assignee: 'Grace', dueInDays: 2 },
+  { id: 4, title: 'Update dependencies', priority: 'low', assignee: 'Ada', dueInDays: 7 },
+  { id: 5, title: 'Investigate slow query', priority: 'high', assignee: 'Grace', dueInDays: 1 },
+  { id: 6, title: 'Design onboarding flow', priority: 'medium', assignee: 'Alan', dueInDays: 4 },
+  { id: 7, title: 'Add dark mode toggle', priority: 'low', assignee: 'Grace', dueInDays: 10 },
+  { id: 8, title: 'Patch security vulnerability', priority: 'high', assignee: 'Alan', dueInDays: 1 },
+  { id: 9, title: 'Refactor auth module', priority: 'medium', assignee: 'Ada', dueInDays: 6 },
+  { id: 10, title: 'Write onboarding docs', priority: 'low', assignee: 'Grace', dueInDays: 8 },
+]
+
+@Component({
+  selector: 'app-demo',
+  standalone: true,
+  imports: [Grid],
+  template: `
+    <button (click)="api()?.clearSort()">Reset sort</button>
+    <div style="height: 440px">
+      <eg-grid [grid]="grid" />
+    </div>
+  `,
+})
+export class Demo {
+  readonly api = signal<GridAPI<Task> | null>(null)
+
+  readonly grid = injectCreateGrid<Task>({
+    modules: [SortModule],
+    columns: [
+      { field: 'title', header: 'Task', size: { flex: 2 } },
+      {
+        field: 'priority',
+        header: 'Priority',
+        sort: {
+          comparator: (a, b) =>
+            PRIORITY_ORDER[a as keyof typeof PRIORITY_ORDER] -
+            PRIORITY_ORDER[b as keyof typeof PRIORITY_ORDER],
+        },
+      },
+      { field: 'assignee', header: 'Assignee' },
+      { field: 'dueInDays', header: 'Due (days)' },
+    ],
+    data: tasks,
+    sorting: { multiSort: true },
+    events: { onReady: (a) => this.api.set(a) },
+  })
+}
+```
 
 :::
 

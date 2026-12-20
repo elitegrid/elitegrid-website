@@ -33,7 +33,7 @@ This chapter covers `field`, `header`, `size`, and `display`. The other groups h
 { field: 'firstName', header: 'First Name' }
 ```
 
-> **`field` is doing two jobs.** First, it tells the grid *which value to read* from each row (`row.firstName`). Second, it becomes that column's **unique ID** — the string you pass to API calls like `api.setColumnWidth('firstName', 300)` or `api.moveColumn('firstName', 0)`. Because of this, every column needs a distinct `field`. (If you ever need two columns reading the same field — say a "computed" column — see [Chapter 08](/docs/formatting-values), which uses `value.getter` to read a field without colliding on the ID.)
+> **`field` is doing two jobs.** First, it tells the grid *which value to read* from each row (`row.firstName`). Second, it becomes that column's **unique ID** — the string you pass to API calls like `api.setColumnWidth('firstName', 300)` or `api.moveColumn('firstName', 0)`. Because of this, every column needs a distinct `field`. (If you ever need two columns reading the same field — say a "computed" column — see [Formatting Cell Values](/docs/formatting-values), which uses `value.getter` to read a field without colliding on the ID.)
 
 ---
 
@@ -92,7 +92,7 @@ columns: [
 | `visible` | `boolean` | `true` | Show or hide the column |
 | `cellClass` | `string \| (value, row) => string` | — | CSS class for body cells |
 | `headerClass` | `string` | — | CSS class for the header cell |
-| `formatter` | `(value, row) => string` | — | Format the displayed text (see [Ch. 08](/docs/formatting-values)) |
+| `formatter` | `(value, row) => string` | — | Format the displayed text (see [Formatting Cell Values](/docs/formatting-values)) |
 | `exportFormatter` | `(value, row) => string` | — | Separate format for CSV export |
 
 ### Pinning (frozen columns)

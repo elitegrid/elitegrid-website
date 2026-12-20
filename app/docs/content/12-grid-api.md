@@ -144,7 +144,7 @@ const grid = createGrid<User>({
 </template>
 ```
 
-> Because `<script setup>` only runs once, you can register `onReady` directly inside `createGrid` — no equivalent of React's `updateEvents`-to-avoid-staleness dance is needed here (see [Chapter 11](/docs/events#reading-component-state-inside-a-handler--vue-makes-this-easy)). You can also just call API methods directly from `onReady` if you don't need them in your template.
+> Because `<script setup>` only runs once, you can register `onReady` directly inside `createGrid` — no equivalent of React's `updateEvents`-to-avoid-staleness dance is needed here (see [Events](/docs/events#reading-component-state-inside-a-handler--vue-makes-this-easy)). You can also just call API methods directly from `onReady` if you don't need them in your template.
 
 :::
 
@@ -358,7 +358,7 @@ api.scrollToCell(rowId, columnId)
 ### Export
 
 ```ts
-api.exportCSV(options?)         // see Chapter 10
+api.exportCSV(options?)         // see Exporting to CSV
 ```
 
 ### Lifecycle
@@ -468,7 +468,7 @@ unsubscribe()
 | `editing` | Whether a cell is editing, its value, validation state |
 | `focus` | The currently focused cell |
 
-`store.read(namespace)` gives you a one-off snapshot — useful for painting the initial state before your first update arrives. `store.subscribe(namespace, callback)` calls your callback again every time that namespace changes and returns an `unsubscribe` function; always keep a reference to it so you can stop listening later (see [Cleaning up](#cleaning-up) below). [Chapter 05](/docs/pagination#building-your-own-pager-ui) and [Chapter 06](/docs/selection#selection-survives-paging-and-filtering) both walk through worked examples of this pattern.
+`store.read(namespace)` gives you a one-off snapshot — useful for painting the initial state before your first update arrives. `store.subscribe(namespace, callback)` calls your callback again every time that namespace changes and returns an `unsubscribe` function; always keep a reference to it so you can stop listening later (see [Cleaning up](#cleaning-up) below). [Pagination](/docs/pagination#building-your-own-pager-ui) and [Row Selection](/docs/selection#selection-survives-paging-and-filtering) both walk through worked examples of this pattern.
 
 :::
 
@@ -583,7 +583,7 @@ import { onBeforeUnmount } from 'vue'
 onBeforeUnmount(() => grid.kernel.destroy())
 ```
 
-…or use `useCreateGrid()` instead of `createGrid()` when you first build it, which registers that same cleanup for you automatically (see [Chapter 01](/docs/getting-started#why-is-this-safe-in-script-setup-unlike-some-other-frameworks)):
+…or use `useCreateGrid()` instead of `createGrid()` when you first build it, which registers that same cleanup for you automatically (see [Getting Started](/docs/getting-started#why-is-this-safe-in-script-setup-unlike-some-other-frameworks)):
 
 ```ts
 import { useCreateGrid } from '@elitegrid/__FW__'
@@ -615,7 +615,7 @@ grid.kernel.destroy()
 
 > `mount()`'s dispose function does **not** destroy the engine by default — only its DOM and internal view listeners. Pass `{ destroyOnDispose: true }` when you call `mount()` if you want the same one dispose call to also tear down the kernel (unsubscribing every plugin from the event bus). This matters most in a page that mounts and unmounts the same grid's container repeatedly — a tab switcher, a modal that reopens — where forgetting it leaks one engine per open/close cycle.
 
-Any `unsubscribe()` functions you got from `grid.kernel.store.subscribe(...)` or `grid.kernel.eventBus.on(...)` (see [Chapter 11](/docs/events#going-lower-level-the-event-bus)) are independent of `mount()`'s dispose function — call those yourself too when you remove the corresponding UI.
+Any `unsubscribe()` functions you got from `grid.kernel.store.subscribe(...)` or `grid.kernel.eventBus.on(...)` (see [Events](/docs/events#going-lower-level-the-event-bus)) are independent of `mount()`'s dispose function — call those yourself too when you remove the corresponding UI.
 
 :::
 

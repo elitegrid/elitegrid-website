@@ -42,7 +42,7 @@ The **scope** answers "which rows go in the file?" Pick based on what the user m
 - **`all`** — every row, **ignoring** any filters. Use for a full backup/export.
 - **`filtered`** — only rows that pass the current filters (the default). This matches "export what I'm looking at" when a filter is active.
 - **`page`** — only the rows on the current page.
-- **`selected`** — only the rows the user has ticked (see [Chapter 06](/docs/selection)). Pair this with a checkbox column and an "Export selected" button.
+- **`selected`** — only the rows the user has ticked (see [Row Selection](/docs/selection)). Pair this with a checkbox column and an "Export selected" button.
 
 ---
 
@@ -82,7 +82,7 @@ api.exportCSV({
 
 ## Formatting exported values
 
-By default each cell exports using its `display.formatter`. If that produces spreadsheet-unfriendly text (like `$50,000`), give the column an `exportFormatter` for a clean value — see [Chapter 08](/docs/formatting-values#exportformatter--a-different-format-for-csv).
+By default each cell exports using its `display.formatter`. If that produces spreadsheet-unfriendly text (like `$50,000`), give the column an `exportFormatter` for a clean value — see [Formatting Cell Values](/docs/formatting-values#exportformatter--a-different-format-for-csv).
 
 ```ts
 {
@@ -186,7 +186,7 @@ export class ExportButton {
 
 ## Column order and hidden columns
 
-Without a `columns` override, `exportCSV()` includes every **currently visible** column, in their current on-screen order — so if the user has reordered or hidden columns (see [Chapter 02](/docs/columns)), the export matches what they see. Pass `columns` explicitly when you want the export to be independent of whatever the user has done to the layout:
+Without a `columns` override, `exportCSV()` includes every **currently visible** column, in their current on-screen order — so if the user has reordered or hidden columns (see [Columns](/docs/columns)), the export matches what they see. Pass `columns` explicitly when you want the export to be independent of whatever the user has done to the layout:
 
 ```ts
 // Always export these three fields, in this order, regardless of on-screen state
@@ -207,9 +207,9 @@ If names or text with accents (`é`, `ü`, `ñ`…) show up as garbled symbols a
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| Exported numbers have `$` and commas baked in | No `exportFormatter`, so the `display.formatter` output (meant for the screen) was used | Add an `exportFormatter` that returns the plain value — see [Chapter 08](/docs/formatting-values#exportformatter--a-different-format-for-csv) |
+| Exported numbers have `$` and commas baked in | No `exportFormatter`, so the `display.formatter` output (meant for the screen) was used | Add an `exportFormatter` that returns the plain value — see [Formatting Cell Values](/docs/formatting-values#exportformatter--a-different-format-for-csv) |
 | CSV is empty | `scope: 'selected'` with nothing selected, or `scope: 'filtered'` with a filter that matches zero rows | Check `api.getSelectedIds().size` or `api.getFilterModel()` before exporting, and show a message instead of downloading an empty file |
-| Export includes a column the user can't even see | `columns` wasn't passed, and a "hidden" column was actually just narrow/scrolled off, not truly hidden | Use `api.setColumnVisible()` (see [Chapter 02](/docs/columns)) to actually hide columns you don't want exported by default |
+| Export includes a column the user can't even see | `columns` wasn't passed, and a "hidden" column was actually just narrow/scrolled off, not truly hidden | Use `api.setColumnVisible()` (see [Columns](/docs/columns)) to actually hide columns you don't want exported by default |
 | Values with commas break the CSV columns | Not a real issue — EliteGrid quotes any cell containing the delimiter, quotes, or newlines per the CSV spec | Nothing to fix; open the file in a spreadsheet app to confirm rather than a plain text editor, which won't show the quoting |
 
 ---

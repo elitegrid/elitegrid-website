@@ -44,7 +44,7 @@ EliteGrid solves all of these for you. You describe *what* your data looks like 
 
 :::
 
-> **Jargon check — "virtualization":** Instead of creating a DOM element for every row, EliteGrid only renders the handful of rows currently visible in the viewport (plus a small buffer), and recycles them as you scroll. That is why it can show a million rows without slowing down. You will see this word again in [Chapter 14](/docs/performance).
+> **Jargon check — "virtualization":** Instead of creating a DOM element for every row, EliteGrid only renders the handful of rows currently visible in the viewport (plus a small buffer), and recycles them as you scroll. That is why it can show a million rows without slowing down. You will see this word again in [Performance & Large Data](/docs/performance).
 
 ---
 
@@ -90,7 +90,7 @@ yarn add @elitegrid/__FW__
 
 ::: vanilla
 
-> **No bundler?** `@elitegrid/vanilla` also ships a browser-ready build you can drop straight into a `<script type="module">` tag — no build step required. See the CDN example at the end of [Chapter 15](/docs/full-example).
+> **No bundler?** `@elitegrid/vanilla` also ships a browser-ready build you can drop straight into a `<script type="module">` tag — no build step required. See the CDN example at the end of [Full Working Example](/docs/full-example).
 
 :::
 
@@ -370,7 +370,7 @@ export class Products {
 
 > **Why `<Product>`?** The `<Product>` part is a **generic type argument** — it tells `createGrid` "the rows I'm giving you look like `Product`". With that information the editor can autocomplete `field` values and reject typos like `'naem'`. If you omit it the grid still works, but you lose that safety net.
 
-> **What does "the engine" mean?** Think of EliteGrid as having two halves: a **brain** and a **face**. `createGrid()` returns the brain (also called the *engine* or *kernel*) — a plain JavaScript object that holds your data and knows how to sort, filter, paginate, and track selection. It has no appearance on its own. The `<Grid>` component you render next is the face — it reads from the brain and draws the table. Keeping them separate is what lets you control the grid from code (see the Grid API in [Chapter 12](/docs/grid-api)).
+> **What does "the engine" mean?** Think of EliteGrid as having two halves: a **brain** and a **face**. `createGrid()` returns the brain (also called the *engine* or *kernel*) — a plain JavaScript object that holds your data and knows how to sort, filter, paginate, and track selection. It has no appearance on its own. The `<Grid>` component you render next is the face — it reads from the brain and draws the table. Keeping them separate is what lets you control the grid from code (see the Grid API in [The Grid API](/docs/grid-api)).
 
 :::
 
@@ -378,7 +378,7 @@ export class Products {
 
 > **Why `<Product>`?** The `<Product>` part is a **generic type argument** — it tells `createGrid` "the rows I'm giving you look like `Product`". With that information the editor can autocomplete `field` values and reject typos like `'naem'`. If you omit it the grid still works, but you lose that safety net.
 
-> **What does "the engine" mean?** Think of EliteGrid as having two halves: a **brain** and a **face**. `createGrid()` returns the brain (also called the *engine* or *kernel*) — a plain JavaScript object that holds your data and knows how to sort, filter, paginate, and track selection. It has no appearance on its own. The `<Grid>` component you render next is the face — it reads from the brain and draws the table. Keeping them separate is what lets you control the grid from code (see the Grid API in [Chapter 12](/docs/grid-api)).
+> **What does "the engine" mean?** Think of EliteGrid as having two halves: a **brain** and a **face**. `createGrid()` returns the brain (also called the *engine* or *kernel*) — a plain JavaScript object that holds your data and knows how to sort, filter, paginate, and track selection. It has no appearance on its own. The `<Grid>` component you render next is the face — it reads from the brain and draws the table. Keeping them separate is what lets you control the grid from code (see the Grid API in [The Grid API](/docs/grid-api)).
 
 :::
 
@@ -386,7 +386,7 @@ export class Products {
 
 > **Why `<Product>`?** The `<Product>` part is a **generic type argument** — it tells `createGrid` "the rows I'm giving you look like `Product`". With that information the editor can autocomplete `field` values and reject typos like `'naem'`. If you omit it the grid still works, but you lose that safety net. Plain JavaScript users can ignore this entirely.
 
-> **What does "the engine" mean?** Think of EliteGrid as having two halves: a **brain** and a **face**. `createGrid()` returns the brain (also called the *engine* or *kernel*) — a plain JavaScript object that holds your data and knows how to sort, filter, paginate, and track selection. It has no appearance on its own. `mount()`, which you'll call next, is the face — it reads from the brain and draws the table. Keeping them separate is what lets you control the grid from code (see the Grid API in [Chapter 12](/docs/grid-api)).
+> **What does "the engine" mean?** Think of EliteGrid as having two halves: a **brain** and a **face**. `createGrid()` returns the brain (also called the *engine* or *kernel*) — a plain JavaScript object that holds your data and knows how to sort, filter, paginate, and track selection. It has no appearance on its own. `mount()`, which you'll call next, is the face — it reads from the brain and draws the table. Keeping them separate is what lets you control the grid from code (see the Grid API in [The Grid API](/docs/grid-api)).
 
 :::
 
@@ -394,7 +394,7 @@ export class Products {
 
 > **Why `<Product>`?** The `<Product>` part is a **generic type argument** — it tells the grid "the rows I'm giving you look like `Product`". With that information the editor can autocomplete `field` values and reject typos like `'naem'`. If you omit it the grid still works, but you lose that safety net.
 
-> **What does "the engine" mean?** Think of EliteGrid as having two halves: a **brain** and a **face**. The function you just called returns the brain (also called the *engine* or *kernel*) — a plain JavaScript object that holds your data and knows how to sort, filter, paginate, and track selection. It has no appearance on its own. The `<Grid>` component you render next is the face — it reads from the brain and draws the table. Keeping them separate is what lets you control the grid from code (see the Grid API in [Chapter 12](/docs/grid-api)).
+> **What does "the engine" mean?** Think of EliteGrid as having two halves: a **brain** and a **face**. The function you just called returns the brain (also called the *engine* or *kernel*) — a plain JavaScript object that holds your data and knows how to sort, filter, paginate, and track selection. It has no appearance on its own. The `<Grid>` component you render next is the face — it reads from the brain and draws the table. Keeping them separate is what lets you control the grid from code (see the Grid API in [The Grid API](/docs/grid-api)).
 
 :::
 
@@ -402,7 +402,7 @@ export class Products {
 
 > **Why `<Product>`?** The `<Product>` part is a **generic type argument** — it tells the grid "the rows I'm giving you look like `Product`". With that information the editor can autocomplete `field` values and reject typos like `'naem'`. If you omit it the grid still works, but you lose that safety net.
 
-> **What does "the engine" mean?** Think of EliteGrid as having two halves: a **brain** and a **face**. The function you just called returns the brain (also called the *engine* or *kernel*) — a plain JavaScript object that holds your data and knows how to sort, filter, paginate, and track selection. It has no appearance on its own. The `<eg-grid>` component you render next is the face — it reads from the brain and draws the table. Keeping them separate is what lets you control the grid from code (see the Grid API in [Chapter 12](/docs/grid-api)).
+> **What does "the engine" mean?** Think of EliteGrid as having two halves: a **brain** and a **face**. The function you just called returns the brain (also called the *engine* or *kernel*) — a plain JavaScript object that holds your data and knows how to sort, filter, paginate, and track selection. It has no appearance on its own. The `<eg-grid>` component you render next is the face — it reads from the brain and draws the table. Keeping them separate is what lets you control the grid from code (see the Grid API in [The Grid API](/docs/grid-api)).
 
 :::
 
@@ -841,7 +841,7 @@ const dispose = mount(grid, document.getElementById('grid-container'))
 window.addEventListener('beforeunload', () => dispose())
 ```
 
-If you're building a page that swaps grids in and out of the same container (a tab switcher, a modal that re-opens), see [Cleaning up](/docs/grid-api#cleaning-up) in Chapter 12 — that's the vanilla equivalent of the "don't leak the old engine" problem framework apps solve with `useCreateGrid`/`onBeforeUnmount`.
+If you're building a page that swaps grids in and out of the same container (a tab switcher, a modal that re-opens), see [Cleaning up](/docs/grid-api#cleaning-up) in The Grid API — that's the vanilla equivalent of the "don't leak the old engine" problem framework apps solve with `useCreateGrid`/`onBeforeUnmount`.
 
 :::
 
@@ -858,7 +858,7 @@ Both functions take exactly the same options:
 
 Never create the grid inside a `$derived` or `$effect`: those re-run, and each run would build a new engine and lose the page, selection and edit state.
 
-**Options are not reactive.** Reassigning `data` after the grid is created does nothing. Call `api.setData(rows)` instead (see [Chapter 12](/docs/grid-api)).
+**Options are not reactive.** Reassigning `data` after the grid is created does nothing. Call `api.setData(rows)` instead (see [The Grid API](/docs/grid-api)).
 
 :::
 
@@ -875,7 +875,7 @@ Both functions take exactly the same options:
 
 `injectCreateGrid` throws outside an injection context — in `ngOnInit` or an event handler. If the options only exist later (after a fetch), create the grid as a field anyway and call `api.setData(rows)` once the data arrives.
 
-**Options are not reactive.** Changing `data` after the grid is created does nothing. Call `api.setData(rows)` instead (see [Chapter 12](/docs/grid-api)).
+**Options are not reactive.** Changing `data` after the grid is created does nothing. Call `api.setData(rows)` instead (see [The Grid API](/docs/grid-api)).
 
 :::
 
@@ -944,7 +944,7 @@ const grid = createGrid<Product>({
 | Grid looks unstyled | CSS not imported | `import '@elitegrid/vanilla/styles.css'` |
 | `mount() requires a non-null container element` error | Script ran before the container existed in the DOM | Move the `<script type="module">` tag after the container, or wrap the call in a `DOMContentLoaded` listener |
 | Selection/edit acts on the wrong row | Missing/duplicate row IDs | Set `rowId` to a unique field |
-| Old grid's rows/listeners linger after swapping containers | `dispose()` from a previous `mount()` was never called | Call the dispose function `mount()` returned before mounting a new grid into the same spot — see [Chapter 12](/docs/grid-api#cleaning-up) |
+| Old grid's rows/listeners linger after swapping containers | `dispose()` from a previous `mount()` was never called | Call the dispose function `mount()` returned before mounting a new grid into the same spot — see [The Grid API](/docs/grid-api#cleaning-up) |
 
 :::
 

@@ -610,7 +610,7 @@ If you only change `rowHeight` without `density`, the grid still renders correct
 
 ::: react
 
-Most apps already have a light/dark toggle somewhere. `appearance.theme` only sets the grid's theme **at creation time** — there is no `grid.updateAppearance()` or similar method to flip it afterwards (unlike `events`, which *can* be updated live via `grid.updateEvents()`, see [Chapter 11](/docs/events)). To follow an app-wide toggle, drive the grid's look with the same **CSS custom properties** it's built on (see "Theming with CSS variables" above), switched by a `data-theme` attribute:
+Most apps already have a light/dark toggle somewhere. `appearance.theme` only sets the grid's theme **at creation time** — there is no `grid.updateAppearance()` or similar method to flip it afterwards (unlike `events`, which *can* be updated live via `grid.updateEvents()`, see [Events](/docs/events)). To follow an app-wide toggle, drive the grid's look with the same **CSS custom properties** it's built on (see "Theming with CSS variables" above), switched by a `data-theme` attribute:
 
 ```css
 /* your app's CSS */
@@ -851,7 +851,7 @@ export default function App() {
 
 ::: vue
 
-The theme toggle from above, live: a button flips a `data-theme` ref, which re-cascades the `--eg-*` variables scoped to `appearance.className: 'my-grid'` — no grid re-creation. Written as `defineComponent` + `h()`, per the note in [Chapter 01](/docs/getting-started#try-it-live).
+The theme toggle from above, live: a button flips a `data-theme` ref, which re-cascades the `--eg-*` variables scoped to `appearance.className: 'my-grid'` — no grid re-creation. Written as `defineComponent` + `h()`, per the note in [Getting Started](/docs/getting-started#try-it-live).
 
 ```ts
 import { defineComponent, h, ref } from 'vue'
@@ -996,13 +996,128 @@ mount(grid, gridWrapper)
 
 ::: svelte
 
-TODO
+The theme toggle from above, live: a button flips a `data-theme` ref, which re-cascades the `--eg-*` variables scoped to `appearance.className: 'my-grid'` — no grid re-creation.
+
+```svelte
+<script lang="ts">
+  import { useCreateGrid, AllModules, Grid } from '@elitegrid/svelte'
+
+  interface Employee {
+    id: number
+    name: string
+    department: string
+    role: string
+  }
+
+  const employees: Employee[] = [
+    { id: 1, name: 'Ada Lovelace', department: 'Engineering', role: 'Staff Engineer' },
+    { id: 2, name: 'Alan Turing', department: 'Research', role: 'Principal Scientist' },
+    { id: 3, name: 'Grace Hopper', department: 'Engineering', role: 'Eng Manager' },
+    { id: 4, name: 'Margaret Hamilton', department: 'Engineering', role: 'Tech Lead' },
+    { id: 5, name: 'Katherine Johnson', department: 'Research', role: 'Senior Analyst' },
+    { id: 6, name: 'Linus Torvalds', department: 'Engineering', role: 'Staff Engineer' },
+    { id: 7, name: 'Tim Berners-Lee', department: 'Research', role: 'Principal Scientist' },
+    { id: 8, name: 'Barbara Liskov', department: 'Engineering', role: 'Eng Manager' },
+    { id: 9, name: 'Dennis Ritchie', department: 'Engineering', role: 'Staff Engineer' },
+    { id: 10, name: 'Radia Perlman', department: 'Research', role: 'Senior Analyst' },
+  ]
+
+  const grid = useCreateGrid<Employee>({
+    modules: [AllModules],
+    columns: [
+      { field: 'name', header: 'Name', size: { flex: 2 } },
+      { field: 'department', header: 'Department', size: { flex: 1.5 } },
+      { field: 'role', header: 'Role', size: { flex: 1.5 } },
+    ],
+    data: employees,
+    appearance: { className: 'my-grid' },
+  })
+  let theme = $state<'light' | 'dark'>('light')
+</script>
+
+<button onclick={() => (theme = theme === 'light' ? 'dark' : 'light')}>
+  Switch to {theme === 'light' ? 'dark' : 'light'} theme
+</button>
+<div style="height: 440px" data-theme={theme}>
+  <Grid {grid} />
+</div>
+```
+
+Add the theme variables to your global stylesheet:
+
+```css
+.my-grid { --eg-header-bg: #f9fafb; --eg-row-bg: #ffffff; --eg-cell-text: #111827; --eg-border: #e5e7eb; --eg-accent: #6d28d9; }
+[data-theme='dark'] .my-grid { --eg-header-bg: #1a1a2a; --eg-row-bg: #0f0f1a; --eg-cell-text: #e2e8f0; --eg-border: #2d2d4d; --eg-accent: #a78bfa; }
+```
 
 :::
 
 ::: angular
 
-TODO
+The theme toggle from above, live: a button flips a `data-theme` ref, which re-cascades the `--eg-*` variables scoped to `appearance.className: 'my-grid'` — no grid re-creation.
+
+```ts
+import { Component, signal } from '@angular/core'
+import { Grid, injectCreateGrid, AllModules } from '@elitegrid/angular'
+
+interface Employee {
+  id: number
+  name: string
+  department: string
+  role: string
+}
+
+const employees: Employee[] = [
+  { id: 1, name: 'Ada Lovelace', department: 'Engineering', role: 'Staff Engineer' },
+  { id: 2, name: 'Alan Turing', department: 'Research', role: 'Principal Scientist' },
+  { id: 3, name: 'Grace Hopper', department: 'Engineering', role: 'Eng Manager' },
+  { id: 4, name: 'Margaret Hamilton', department: 'Engineering', role: 'Tech Lead' },
+  { id: 5, name: 'Katherine Johnson', department: 'Research', role: 'Senior Analyst' },
+  { id: 6, name: 'Linus Torvalds', department: 'Engineering', role: 'Staff Engineer' },
+  { id: 7, name: 'Tim Berners-Lee', department: 'Research', role: 'Principal Scientist' },
+  { id: 8, name: 'Barbara Liskov', department: 'Engineering', role: 'Eng Manager' },
+  { id: 9, name: 'Dennis Ritchie', department: 'Engineering', role: 'Staff Engineer' },
+  { id: 10, name: 'Radia Perlman', department: 'Research', role: 'Senior Analyst' },
+]
+
+@Component({
+  selector: 'app-demo',
+  standalone: true,
+  imports: [Grid],
+  template: `
+    <button (click)="toggleTheme()">
+      Switch to {{ theme() === 'light' ? 'dark' : 'light' }} theme
+    </button>
+    <div style="height: 440px" [attr.data-theme]="theme()">
+      <eg-grid [grid]="grid" />
+    </div>
+  `,
+})
+export class Demo {
+  readonly grid = injectCreateGrid<Employee>({
+    modules: [AllModules],
+    columns: [
+      { field: 'name', header: 'Name', size: { flex: 2 } },
+      { field: 'department', header: 'Department', size: { flex: 1.5 } },
+      { field: 'role', header: 'Role', size: { flex: 1.5 } },
+    ],
+    data: employees,
+    appearance: { className: 'my-grid' },
+  })
+  readonly theme = signal<'light' | 'dark'>('light')
+
+  toggleTheme() {
+    this.theme.update((t) => (t === 'light' ? 'dark' : 'light'))
+  }
+}
+```
+
+Add the theme variables to your global stylesheet:
+
+```css
+.my-grid { --eg-header-bg: #f9fafb; --eg-row-bg: #ffffff; --eg-cell-text: #111827; --eg-border: #e5e7eb; --eg-accent: #6d28d9; }
+[data-theme='dark'] .my-grid { --eg-header-bg: #1a1a2a; --eg-row-bg: #0f0f1a; --eg-cell-text: #e2e8f0; --eg-border: #2d2d4d; --eg-accent: #a78bfa; }
+```
 
 :::
 

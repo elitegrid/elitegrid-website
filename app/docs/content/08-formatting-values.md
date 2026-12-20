@@ -161,7 +161,7 @@ When an editable column reads nested data, give it a `setter` so edits land in t
 
 ## Pairing `formatter` with `cellClass`
 
-`display` also has a `cellClass` option for conditional styling (colour-coding a status, highlighting an outlier value) — covered in [Chapter 02](/docs/columns#conditional-cell-styling-with-cellclass). It's independent of `formatter`, so the two are commonly used together on the same column: `formatter` decides *what text* is shown, `cellClass` decides *how it looks*.
+`display` also has a `cellClass` option for conditional styling (colour-coding a status, highlighting an outlier value) — covered in [Columns](/docs/columns#conditional-cell-styling-with-cellclass). It's independent of `formatter`, so the two are commonly used together on the same column: `formatter` decides *what text* is shown, `cellClass` decides *how it looks*.
 
 ```ts
 {

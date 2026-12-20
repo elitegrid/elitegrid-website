@@ -153,6 +153,7 @@ function toMarkedMarkdown(items, file) {
     }
     if (!sections.length) continue
     sections.sort((a, b) => KEYS.indexOf(a.fw) - KEYS.indexOf(b.fw))
+    for (const s of sections) if (s.fw === 'react') s.md = markJsx(s.md)
     out.push(`[[FW_GROUP:${multi ? 'tabs' : 'note'}]]`)
     for (const s of sections) out.push(`[[FW_OPEN:${s.fw}]]`, s.md, '[[FW_CLOSE]]')
     out.push('[[FW_GROUP_END]]')
@@ -160,16 +161,28 @@ function toMarkedMarkdown(items, file) {
   return out.join('\n\n')
 }
 
+// A React example written as ```ts that contains JSX is really tsx.
+const JSX = /<\/[A-Za-z][\w.]*>|\/>/
+function markJsx(md) {
+  return md.replace(/^```ts\n([\s\S]*?)^```$/gm, (block, body) =>
+    JSX.test(body) ? block.replace(/^```ts/, '```tsx') : block
+  )
+}
+
 const TABS =
   '<div class="fw-tabs" role="group" aria-label="Framework">' +
   FRAMEWORKS.map((f) => `<button type="button" class="fw-tab" data-fw-tab="${f.key}">${f.label}</button>`).join('') +
   '</div>'
 
+// The tab row goes on every code block inside a group — DocsProse moves it
+// into that block's toolbar. A group with no code gets no tabs: its text
+// simply follows the framework picked on any code block.
 function replaceMarkers(html) {
   return html
-    .replace(/<p>\[\[FW_GROUP:(tabs|note)\]\]<\/p>/g, (_, kind) =>
-      kind === 'tabs' ? `<div class="fw-group">${TABS}` : '<div class="fw-group fw-group--note">'
+    .replace(/<p>\[\[FW_GROUP:tabs\]\]<\/p>([\s\S]*?)(?=<p>\[\[FW_GROUP_END\]\]<\/p>)/g, (_, inner) =>
+      '<div class="fw-group">' + inner.replace(/<pre class="shiki/g, `${TABS}<pre class="shiki`)
     )
+    .replace(/<p>\[\[FW_GROUP:note\]\]<\/p>/g, '<div class="fw-group fw-group--note">')
     .replace(/<p>\[\[FW_OPEN:([a-z]+)\]\]<\/p>/g, '<div class="fw-s" data-fw-only="$1">')
     .replace(/<p>\[\[FW_CLOSE\]\]<\/p>/g, '</div>')
     .replace(/<p>\[\[FW_GROUP_END\]\]<\/p>/g, '</div>')
@@ -219,14 +232,17 @@ const processor = unified()
   .use(remarkGfm)
   .use(remarkRehype)
   .use(rehypeSlug)
-  .use(rehypeShiki, { theme: 'github-dark-default' })
+  .use(rehypeShiki, {
+    theme: 'github-dark-default',
+    transformers: [{ pre(node) { node.properties['data-lang'] = this.options.lang } }],
+  })
   .use(rehypeStringify)
 
-// Pull "| 01 | [Title](./01-x.md) | blurb |" rows from the overview for nav
-// blurbs. The number cell also accepts an em dash (unnumbered chapters).
+// Pull "| [Title](./01-x.md) | blurb |" rows from the overview for nav blurbs.
+// An older leading number cell ("| 01 |" or "| — |") is still accepted.
 function parseBlurbs(readme) {
   const map = {}
-  const re = /\|\s*(?:\d+|—)\s*\|\s*\[[^\]]+\]\(\.\/\d+-([a-z0-9-]+)\.md\)\s*\|\s*([^|]+?)\s*\|/gi
+  const re = /\|\s*(?:(?:\d+|—)\s*\|\s*)?\[[^\]]+\]\(\.\/\d+-([a-z0-9-]+)\.md\)\s*\|\s*([^|]+?)\s*\|/gi
   let m
   while ((m = re.exec(readme))) map[m[1]] = m[2].trim()
   return map

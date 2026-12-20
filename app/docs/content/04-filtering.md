@@ -2,7 +2,7 @@
 
 Filtering arrives with **`FilterModule`**. Register it and each column header shows a small funnel icon; clicking it opens a popover where the user picks an operator (like *contains*, *greater than*, *between*) and types a value. This chapter explains how to configure filter types and behaviour.
 
-> **Register the module first.** Without `FilterModule` (or `AllModules`, which contains it) no funnel icon is rendered and no filter popover exists — the module is what puts the filter UI and the filter pipeline stage in your bundle. See [Chapter 02 · Modules](/docs/modules).
+> **Register the module first.** Without `FilterModule` (or `AllModules`, which contains it) no funnel icon is rendered and no filter popover exists — the module is what puts the filter UI and the filter pipeline stage in your bundle. See [Columns · Modules](/docs/modules).
 
 > **Jargon check — three words you'll see throughout this chapter:**
 >
@@ -753,7 +753,7 @@ events: {
 
 ## When a filter matches nothing
 
-If a filter returns zero rows, the grid shows a "No matching results" empty state. You can customize that message — see [Chapter 09 · Appearance](/docs/appearance#empty-states).
+If a filter returns zero rows, the grid shows a "No matching results" empty state. You can customize that message — see [Appearance & Theming · Appearance](/docs/appearance#empty-states).
 
 ---
 
@@ -782,7 +782,7 @@ const grid = createGrid<User>({
 })
 ```
 
-Combine this with `onFilterChange` (writing the model back to the URL or `localStorage`) for the same "restore on reload" pattern used for sorting in [Chapter 03](/docs/sorting#persisting-sort-across-page-reloads).
+Combine this with `onFilterChange` (writing the model back to the URL or `localStorage`) for the same "restore on reload" pattern used for sorting in [Sorting](/docs/sorting#persisting-sort-across-page-reloads).
 
 ---
 
@@ -875,7 +875,7 @@ export default function App() {
 
 ::: vue
 
-A text filter, a number filter, and a date filter on three different columns — click a header's funnel icon to open its filter. All three combine with AND, so narrowing one column narrows the visible rows for the others too. Written as `defineComponent` + `h()`, per the note in [Chapter 01](/docs/getting-started#try-it-live).
+A text filter, a number filter, and a date filter on three different columns — click a header's funnel icon to open its filter. All three combine with AND, so narrowing one column narrows the visible rows for the others too. Written as `defineComponent` + `h()`, per the note in [Getting Started](/docs/getting-started#try-it-live).
 
 ```ts
 import { defineComponent, h } from 'vue'
@@ -977,13 +977,106 @@ mount(grid, container)
 
 ::: svelte
 
-TODO
+A text filter, a number filter, and a date filter on three different columns — click a header's funnel icon to open its filter. All three combine with AND, so narrowing one column narrows the visible rows for the others too.
+
+```svelte
+<script lang="ts">
+  import { useCreateGrid, FilterModule, Grid } from '@elitegrid/svelte'
+
+  interface Book {
+    id: number
+    title: string
+    author: string
+    price: number
+    published: string
+  }
+
+  const books: Book[] = [
+    { id: 1, title: 'The Pragmatic Programmer', author: 'Hunt & Thomas', price: 44.99, published: '1999-10-30' },
+    { id: 2, title: 'Clean Code', author: 'Robert Martin', price: 39.99, published: '2008-08-01' },
+    { id: 3, title: 'Refactoring', author: 'Martin Fowler', price: 54.99, published: '1999-07-08' },
+    { id: 4, title: 'Design Patterns', author: 'Gang of Four', price: 59.99, published: '1994-10-21' },
+    { id: 5, title: 'The Mythical Man-Month', author: 'Fred Brooks', price: 34.99, published: '1975-01-01' },
+    { id: 6, title: 'Domain-Driven Design', author: 'Eric Evans', price: 49.99, published: '2003-08-30' },
+    { id: 7, title: 'Effective Java', author: 'Joshua Bloch', price: 54.99, published: '2001-05-08' },
+    { id: 8, title: "You Don't Know JS", author: 'Kyle Simpson', price: 29.99, published: '2014-12-27' },
+    { id: 9, title: 'Working Effectively with Legacy Code', author: 'Michael Feathers', price: 47.99, published: '2004-09-22' },
+    { id: 10, title: 'Continuous Delivery', author: 'Humble & Farley', price: 52.99, published: '2010-08-06' },
+  ]
+
+  const grid = useCreateGrid<Book>({
+    modules: [FilterModule],
+    columns: [
+      { field: 'title', header: 'Title', size: { flex: 2 }, filter: { type: 'text' } },
+      { field: 'author', header: 'Author', size: { flex: 1.5 }, filter: { type: 'text' } },
+      { field: 'price', header: 'Price', filter: { type: 'number' } },
+      { field: 'published', header: 'Published', filter: { type: 'date' } },
+    ],
+    data: books,
+    filtering: { enabled: true },
+  })
+</script>
+
+<div style="height: 440px">
+  <Grid {grid} />
+</div>
+```
 
 :::
 
 ::: angular
 
-TODO
+A text filter, a number filter, and a date filter on three different columns — click a header's funnel icon to open its filter. All three combine with AND, so narrowing one column narrows the visible rows for the others too.
+
+```ts
+import { Component } from '@angular/core'
+import { Grid, injectCreateGrid, FilterModule } from '@elitegrid/angular'
+
+interface Book {
+  id: number
+  title: string
+  author: string
+  price: number
+  published: string
+}
+
+const books: Book[] = [
+  { id: 1, title: 'The Pragmatic Programmer', author: 'Hunt & Thomas', price: 44.99, published: '1999-10-30' },
+  { id: 2, title: 'Clean Code', author: 'Robert Martin', price: 39.99, published: '2008-08-01' },
+  { id: 3, title: 'Refactoring', author: 'Martin Fowler', price: 54.99, published: '1999-07-08' },
+  { id: 4, title: 'Design Patterns', author: 'Gang of Four', price: 59.99, published: '1994-10-21' },
+  { id: 5, title: 'The Mythical Man-Month', author: 'Fred Brooks', price: 34.99, published: '1975-01-01' },
+  { id: 6, title: 'Domain-Driven Design', author: 'Eric Evans', price: 49.99, published: '2003-08-30' },
+  { id: 7, title: 'Effective Java', author: 'Joshua Bloch', price: 54.99, published: '2001-05-08' },
+  { id: 8, title: "You Don't Know JS", author: 'Kyle Simpson', price: 29.99, published: '2014-12-27' },
+  { id: 9, title: 'Working Effectively with Legacy Code', author: 'Michael Feathers', price: 47.99, published: '2004-09-22' },
+  { id: 10, title: 'Continuous Delivery', author: 'Humble & Farley', price: 52.99, published: '2010-08-06' },
+]
+
+@Component({
+  selector: 'app-demo',
+  standalone: true,
+  imports: [Grid],
+  template: `
+    <div style="height: 440px">
+      <eg-grid [grid]="grid" />
+    </div>
+  `,
+})
+export class Demo {
+  readonly grid = injectCreateGrid<Book>({
+    modules: [FilterModule],
+    columns: [
+      { field: 'title', header: 'Title', size: { flex: 2 }, filter: { type: 'text' } },
+      { field: 'author', header: 'Author', size: { flex: 1.5 }, filter: { type: 'text' } },
+      { field: 'price', header: 'Price', filter: { type: 'number' } },
+      { field: 'published', header: 'Published', filter: { type: 'date' } },
+    ],
+    data: books,
+    filtering: { enabled: true },
+  })
+}
+```
 
 :::
 

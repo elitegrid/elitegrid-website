@@ -685,7 +685,7 @@ Add this CSS to your app for the conditional `salary-high` styling:
 
 This chapter ties every feature together into one realistic, copy-pasteable component: an **Employee** grid with sorting, filtering, pagination, multiple selection, inline editing with validation, value formatting, CSV export, a custom toolbar driven by the Grid API, and event logging.
 
-Import the stylesheet once, in `angular.json` (see [Chapter 01](/docs/getting-started)).
+Import the stylesheet once, in `angular.json` (see [Getting Started](/docs/getting-started)).
 
 ```ts
 import { Component, signal } from '@angular/core'
@@ -863,9 +863,9 @@ Add this CSS to your app for the conditional `salary-high` styling:
 
 If the file looks like a lot at once, here is the same code explained in plain English. It is organised into the **three numbered sections** from the comments.
 
-**① The data shape (`interface Employee`)** We first describe what one row looks like — an `id`, a `name`, a `salary`, and so on. Passing this type to `createGrid<Employee>` is what makes `field: 'name'` autocomplete and rejects typos. The `Array.from({ length: 200 }, …)` line just fabricates 200 fake employees so there's something to scroll; in a real app this is the data you fetched from your server. (See [Chapter 01](/docs/getting-started).)
+**① The data shape (`interface Employee`)** We first describe what one row looks like — an `id`, a `name`, a `salary`, and so on. Passing this type to `createGrid<Employee>` is what makes `field: 'name'` autocomplete and rejects typos. The `Array.from({ length: 200 }, …)` line just fabricates 200 fake employees so there's something to scroll; in a real app this is the data you fetched from your server. (See [Getting Started](/docs/getting-started).)
 
-**② Create the grid once, outside the component** This is the big `createGrid({ … })` call. Notice it sits at module scope, *above* the component — the single most important rule (see [Chapter 01](/docs/getting-started#why-must-creategrid-live-outside-the-component)). Inside it, each column turns on the features from earlier chapters:
+**② Create the grid once, outside the component** This is the big `createGrid({ … })` call. Notice it sits at module scope, *above* the component — the single most important rule (see [Getting Started](/docs/getting-started#why-must-creategrid-live-outside-the-component)). Inside it, each column turns on the features from earlier chapters:
 
 :::
 
@@ -873,9 +873,9 @@ If the file looks like a lot at once, here is the same code explained in plain E
 
 If the file looks like a lot at once, here is the same code explained in plain English. It is organised into the **three numbered sections** from the comments.
 
-**① The data shape (`interface Employee`)** We first describe what one row looks like — an `id`, a `name`, a `salary`, and so on. Passing this type to `createGrid<Employee>` is what makes `field: 'name'` autocomplete and rejects typos. The `Array.from({ length: 200 }, …)` line just fabricates 200 fake employees so there's something to scroll; in a real app this is the data you fetched from your server. (See [Chapter 01](/docs/getting-started).)
+**① The data shape (`interface Employee`)** We first describe what one row looks like — an `id`, a `name`, a `salary`, and so on. Passing this type to `createGrid<Employee>` is what makes `field: 'name'` autocomplete and rejects typos. The `Array.from({ length: 200 }, …)` line just fabricates 200 fake employees so there's something to scroll; in a real app this is the data you fetched from your server. (See [Getting Started](/docs/getting-started).)
 
-**② Create the grid, directly in `<script setup>`** This is the big `createGrid({ … })` call. Because `<script setup>` runs once per component instance, there's no need to hoist it outside anything — see [Chapter 01](/docs/getting-started#why-is-this-safe-in-script-setup-unlike-some-other-frameworks). Inside it, each column turns on the features from earlier chapters:
+**② Create the grid, directly in `<script setup>`** This is the big `createGrid({ … })` call. Because `<script setup>` runs once per component instance, there's no need to hoist it outside anything — see [Getting Started](/docs/getting-started#why-is-this-safe-in-script-setup-unlike-some-other-frameworks). Inside it, each column turns on the features from earlier chapters:
 
 :::
 
@@ -883,9 +883,9 @@ If the file looks like a lot at once, here is the same code explained in plain E
 
 If the file looks like a lot at once, here is the same code explained in plain English. It is organised into the **five numbered sections** from the comments.
 
-**① The data shape** We first describe what one row looks like — an `id`, a `name`, a `salary`, and so on (shown as a comment above since this file is plain JavaScript; in a `.ts` file this would be a real `interface Employee` passed as `createGrid<Employee>`, which makes `field: 'name'` autocomplete and reject typos). The `Array.from({ length: 200 }, …)` line just fabricates 200 fake employees so there's something to scroll; in a real app this is the data you fetched from your server. (See [Chapter 01](/docs/getting-started).)
+**① The data shape** We first describe what one row looks like — an `id`, a `name`, a `salary`, and so on (shown as a comment above since this file is plain JavaScript; in a `.ts` file this would be a real `interface Employee` passed as `createGrid<Employee>`, which makes `field: 'name'` autocomplete and reject typos). The `Array.from({ length: 200 }, …)` line just fabricates 200 fake employees so there's something to scroll; in a real app this is the data you fetched from your server. (See [Getting Started](/docs/getting-started).)
 
-**② Create the grid** This is the big `createGrid({ … })` call. Because vanilla JS has no re-render cycle, there's no hoisting concern to think about — see [Chapter 01](/docs/getting-started#where-should-creategrid-and-mount-live). Inside it, each column turns on the features from earlier chapters:
+**② Create the grid** This is the big `createGrid({ … })` call. Because vanilla JS has no re-render cycle, there's no hoisting concern to think about — see [Getting Started](/docs/getting-started#where-should-creategrid-and-mount-live). Inside it, each column turns on the features from earlier chapters:
 
 :::
 
@@ -921,7 +921,7 @@ Below the columns, the grid-level groups (`sorting`, `filtering`, `pagination`, 
 **③ The component** The React component is deliberately thin. It does three things:
 
 1. Keeps the **Grid API** and a `selectedCount` in React state.
-2. Uses `grid.updateEvents(...)` inside a `useEffect` so the event handlers always see fresh React state — the stale-closure fix from [Chapter 11](/docs/events#stale-closures-use-updateevents-for-handlers-that-read-react-state).
+2. Uses `grid.updateEvents(...)` inside a `useEffect` so the event handlers always see fresh React state — the stale-closure fix from [Events](/docs/events#stale-closures-use-updateevents-for-handlers-that-read-react-state).
 3. Renders a **custom toolbar** whose buttons simply call API methods (`api.selectAll()`, `api.exportCSV(...)`, `api.deleteRows(...)`), followed by the `<Grid>` itself inside a **fixed-height wrapper** (the grid fills its parent, so the parent must have a height).
 
 That's the whole pattern: *configure once, control via the API, mirror state via events.* Everything else is just which options you turn on.
@@ -946,9 +946,9 @@ That's the whole pattern: *configure once, control via the API, mirror state via
 
 Below the columns, the grid-level groups (`sorting`, `filtering`, `pagination`, `selection`, `editing`, `appearance`, `accessibility`, `export`) switch on each feature. Every one of these has its own chapter if you want the details.
 
-**③ Build the API** `buildGridAPI(grid)` gets us a fully working `api` object immediately — no need to wait for `onReady` since we're wiring up plain DOM buttons that already exist ([Chapter 12](/docs/grid-api)).
+**③ Build the API** `buildGridAPI(grid)` gets us a fully working `api` object immediately — no need to wait for `onReady` since we're wiring up plain DOM buttons that already exist ([The Grid API](/docs/grid-api)).
 
-**④ Wire up the custom toolbar** The selected-row count is read **live** by subscribing to the `'selection'` namespace on `grid.kernel.store` — one small function replaces what would otherwise be its own hand-rolled bit of state tracking ([Chapter 12](/docs/grid-api#the-data-store-advanced)). Every button in the toolbar just calls an API method (`api.selectAll()`, `api.exportCSV(...)`, `api.deleteRows(...)`) — the pattern is the same everywhere: *look up the element once, add a click listener, call the API inside it.*
+**④ Wire up the custom toolbar** The selected-row count is read **live** by subscribing to the `'selection'` namespace on `grid.kernel.store` — one small function replaces what would otherwise be its own hand-rolled bit of state tracking ([The Grid API](/docs/grid-api#the-data-store-advanced)). Every button in the toolbar just calls an API method (`api.selectAll()`, `api.exportCSV(...)`, `api.deleteRows(...)`) — the pattern is the same everywhere: *look up the element once, add a click listener, call the API inside it.*
 
 **⑤ Mount the grid** `mount()` draws the grid into the fixed-height `<div class="grid-wrap">` (the grid fills its parent, so the parent must have a height).
 

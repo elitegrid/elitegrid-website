@@ -4,6 +4,11 @@ import { useEffect, useRef } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import DocsLiveDemo from './DocsLiveDemo'
 
+const LANG_LABEL: Record<string, string> = {
+  ts: 'ts', tsx: 'tsx', js: 'js', vue: 'vue', svelte: 'svelte',
+  html: 'html', css: 'css', json: 'json', bash: 'shell', sh: 'shell',
+}
+
 function guessLang(code: string): string {
   if (/^\s*(npm|pnpm|yarn|bun)\s/m.test(code)) return 'bash'
   if (/^\s*</.test(code) && /className=|<Grid|<EliteGrid|<[A-Z]/.test(code)) return 'tsx'
@@ -46,10 +51,8 @@ function scheduleTeardown(el: Element, liveRoot: Root | undefined) {
 /**
  * Renders a chapter/overview's baked HTML and, once mounted, enhances every
  * `<pre>` (shiki output) with the design system's code-block chrome: a
- * toolbar with a guessed language chip and a copy-to-clipboard button.
- * The source HTML has no language metadata (baked from markdown fences with
- * the language stripped), so the chip is a best-effort heuristic — purely
- * decorative labeling, matching the docs mock.
+ * toolbar: the framework tabs (when the block has a version per framework),
+ * a language chip from the fence's `data-lang`, and a copy button.
  */
 export default function DocsProse({ html }: { html: string }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -64,7 +67,12 @@ export default function DocsProse({ html }: { html: string }) {
     pres.forEach((pre) => {
       pre.setAttribute('data-enhanced', 'true')
       const code = pre.textContent ?? ''
-      const lang = guessLang(code)
+      const lang = LANG_LABEL[pre.dataset.lang ?? ''] ?? guessLang(code)
+      // generate-docs puts a framework tab row right before every code block
+      // that has one version per framework; it belongs in the toolbar.
+      const tabs = pre.previousElementSibling?.classList.contains('fw-tabs')
+        ? pre.previousElementSibling
+        : null
 
       const wrapper = document.createElement('div')
       wrapper.className = 'docs-cb'
@@ -95,8 +103,12 @@ export default function DocsProse({ html }: { html: string }) {
       copyBtn.addEventListener('click', onCopy)
       cleanups.push(() => copyBtn.removeEventListener('click', onCopy))
 
-      toolbar.appendChild(langChip)
-      toolbar.appendChild(copyBtn)
+      const right = document.createElement('div')
+      right.className = 'docs-cb-actions'
+      right.appendChild(langChip)
+      right.appendChild(copyBtn)
+      if (tabs) toolbar.appendChild(tabs)
+      toolbar.appendChild(right)
 
       pre.parentNode?.insertBefore(wrapper, pre)
       wrapper.appendChild(toolbar)
