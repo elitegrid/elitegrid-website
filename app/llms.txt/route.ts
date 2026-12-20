@@ -1,4 +1,4 @@
-import { manuals } from '@/lib/docs'
+import { overview, chapters } from '@/lib/docs'
 import { DEMOS } from '@/lib/demos/meta'
 import { DEMO_SOURCES } from '@/lib/demos/sources'
 import { FAQ } from '@/lib/faq'
@@ -11,8 +11,8 @@ import { SITE_URL } from '@/lib/seo'
  * OpenAI, Anthropic and Google does not mention llms.txt, and Google has
  * said it ignores it; adoption across the top 1,000 sites sits under 10%.
  * No citation lift has been demonstrated. It is here because this site is
- * 69 documentation chapters deep and the file costs nothing to GENERATE —
- * it is built from the same `manuals` index that renders the docs, so it
+ * 22 documentation chapters deep and the file costs nothing to GENERATE —
+ * it is built from the same index that renders the docs, so it
  * cannot drift the way a hand-written copy would. If it turns out to be
  * worthless, deleting it costs one file.
  *
@@ -50,19 +50,17 @@ export function GET() {
     lines.push(`### ${item.q}`, '', item.a, '')
   }
 
-  lines.push('## Documentation', '')
-  for (const manual of manuals) {
-    lines.push(`### ${manual.label}`, '')
-    lines.push(
-      `- [${manual.label} overview](${SITE_URL}/docs/${manual.framework}): ${manual.overview.blurb}`
-    )
-    for (const chapter of manual.chapters) {
-      lines.push(
-        `- [${chapter.title}](${SITE_URL}/docs/${manual.framework}/${chapter.slug}): ${chapter.blurb}`
-      )
-    }
-    lines.push('')
+  lines.push(
+    '## Documentation',
+    '',
+    'One page per topic. Every page holds the React, Vue, Svelte, Angular and vanilla JS versions of its examples.',
+    '',
+    `- [Overview](${SITE_URL}/docs): ${overview.blurb}`
+  )
+  for (const chapter of chapters) {
+    lines.push(`- [${chapter.title}](${SITE_URL}/docs/${chapter.slug}): ${chapter.blurb}`)
   }
+  lines.push('')
 
   lines.push('## Live demos', '')
   for (const demo of DEMOS.filter((d) => DEMO_SOURCES[d.slug])) {

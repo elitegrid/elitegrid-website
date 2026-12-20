@@ -51,6 +51,76 @@ body {
   margin-top: 0;
 }
 
+/* Framework sections ------------------------------------------------------- */
+/* Every docs page holds each framework's version of what differs; the choice
+   on <html data-fw> (React when unset) decides which one shows. See
+   scripts/generate-docs.mjs and components/docs/DocsFramework.tsx. */
+[data-fw-only] {
+  display: none;
+}
+html:not([data-fw]) [data-fw-only="react"],
+html[data-fw="react"] [data-fw-only="react"],
+html[data-fw="vue"] [data-fw-only="vue"],
+html[data-fw="svelte"] [data-fw-only="svelte"],
+html[data-fw="angular"] [data-fw-only="angular"],
+html[data-fw="vanilla"] [data-fw-only="vanilla"] {
+  display: revert;
+}
+
+.fw-group {
+  margin: 1.25em 0;
+}
+.fw-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.fw-tab {
+  font-family: var(--font-code), 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  color: #525252;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.dark .fw-tab {
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #7a8399;
+}
+.fw-tab:hover {
+  color: #7c3aed;
+  border-color: rgba(124, 58, 237, 0.4);
+}
+.fw-switch {
+  border-color: rgba(0, 0, 0, 0.08);
+  color: #525252;
+}
+.dark .fw-switch {
+  border-color: rgba(255, 255, 255, 0.07);
+  color: #7a8399;
+}
+.fw-switch:hover {
+  color: #18181b;
+  border-color: rgba(91, 33, 182, 0.25);
+}
+.dark .fw-switch:hover {
+  color: #edf0fa;
+}
+html:not([data-fw]) [data-fw-tab="react"],
+html[data-fw="react"] [data-fw-tab="react"],
+html[data-fw="vue"] [data-fw-tab="vue"],
+html[data-fw="svelte"] [data-fw-tab="svelte"],
+html[data-fw="angular"] [data-fw-tab="angular"],
+html[data-fw="vanilla"] [data-fw-tab="vanilla"] {
+  background: #5b21b6;
+  border-color: transparent;
+  color: #fff;
+}
+
 /* Headings ----------------------------------------------------------------- */
 .docs-prose h2,
 .docs-prose h3,

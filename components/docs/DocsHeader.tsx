@@ -12,13 +12,7 @@ interface SearchEntry {
   blurb: string
 }
 
-export default function DocsHeader({
-  framework,
-  entries,
-}: {
-  framework: string
-  entries: SearchEntry[]
-}) {
+export default function DocsHeader({ entries }: { entries: SearchEntry[] }) {
   const router = useRouter()
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
@@ -56,7 +50,7 @@ export default function DocsHeader({
   }, [entries, query])
 
   function go(slug: string) {
-    router.push(slug ? `/docs/${framework}/${slug}` : `/docs/${framework}`)
+    router.push(slug ? `/docs/${slug}` : '/docs')
     setQuery('')
     setOpen(false)
   }

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next'
-import { manuals } from '@/lib/docs'
+import { chapters } from '@/lib/docs'
 import { DEMOS } from '@/lib/demos/meta'
 import { DEMO_SOURCES } from '@/lib/demos/sources'
 
@@ -28,18 +28,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }))
 
-  const docsRoutes: MetadataRoute.Sitemap = manuals.flatMap((manual) => [
-    {
-      url: `${BASE_URL}/docs/${manual.framework}`,
-      changeFrequency: 'monthly' as const,
-      priority: 0.7,
-    },
-    ...manual.chapters.map((chapter) => ({
-      url: `${BASE_URL}/docs/${manual.framework}/${chapter.slug}`,
+  const docsRoutes: MetadataRoute.Sitemap = [
+    { url: `${BASE_URL}/docs`, changeFrequency: 'monthly', priority: 0.7 },
+    ...chapters.map((chapter) => ({
+      url: `${BASE_URL}/docs/${chapter.slug}`,
       changeFrequency: 'monthly' as const,
       priority: 0.6,
     })),
-  ])
+  ]
 
   return [...staticRoutes, ...demoRoutes, ...docsRoutes]
 }

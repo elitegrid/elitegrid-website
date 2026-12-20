@@ -1,13 +1,31 @@
-// Bakes the manual markdown (app/docs/react-manual/, app/docs/vue-manual/) into the committed
-// file lib/docs-content.ts. Run with: npm run docs:build
+// Bakes the docs markdown in app/docs/content/ into the committed file
+// lib/docs-content.json. Run with: npm run docs:build
 //
-// Once generated, the *-manual/ source folders can be deleted — the site
-// renders from the generated file, not from the markdown at runtime. A manual
-// whose source folder is missing is simply skipped; the generated file is only
-// rewritten when at least one manual is found, so deleting sources is safe.
+// ONE page per topic, for every framework. Prose is written once; whatever
+// genuinely differs between frameworks sits in a framework section:
+//
+//   ::: react
+//   …markdown only React readers see…
+//   :::
+//
+// Sections separated only by blank lines form a GROUP, rendered with a tab row.
+// The tabs do not switch per group: they set one site-wide preference (the
+// `data-fw` attribute on <html>), and CSS shows the matching section in every
+// group at once. All sections stay in the HTML, so crawlers and AI tools read
+// every framework's version of the page.
+//
+// Why one page per topic: the three per-framework manuals this replaced shared
+// ~90% of their sentences, and Google indexed one copy of each and dropped the
+// rest (23 of 38 pages, 2026-10). See git history for the old manuals.
+//
+// Two shortcuts keep the source short:
+// - A code block importing from '@elitegrid/__FW__' is shared code that only
+//   differs by package name. It is expanded into one section per framework.
+// - A group whose sections are all code examples falls back, for a framework
+//   it has no section for, to the vanilla example with a note. A section whose
+//   body is just `TODO` counts as missing, so `grep TODO` lists what is left.
 
 import { readFile, readdir, writeFile } from 'fs/promises'
-import { existsSync } from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
@@ -22,19 +40,140 @@ import GithubSlugger from 'github-slugger'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.join(__dirname, '..')
+const SRC = path.join(ROOT, 'app', 'docs', 'content')
 const OUT_FILE = path.join(ROOT, 'lib', 'docs-content.json')
 
-// Each manual: a framework key, a display label, and its source folder
-// (relative to the project root — the markdown lives under app/docs/).
-const MANUALS = [
-  { framework: 'react', label: 'React', dir: 'app/docs/react-manual' },
-  { framework: 'vue', label: 'Vue', dir: 'app/docs/vue-manual' },
-  // Order is the sidebar's tab order: three short labels share the first row,
-  // so 'Vanilla JS' gets a half-width tab on the second.
-  { framework: 'svelte', label: 'Svelte', dir: 'app/docs/svelte-manual' },
-  { framework: 'angular', label: 'Angular', dir: 'app/docs/angular-manual' },
-  { framework: 'vanilla', label: 'Vanilla JS', dir: 'app/docs/vanilla-manual' },
+// Tab order, and the order sections are emitted in. React first: it is the
+// default for a visitor who has not picked one.
+export const FRAMEWORKS = [
+  { key: 'react', label: 'React' },
+  { key: 'vue', label: 'Vue' },
+  { key: 'svelte', label: 'Svelte' },
+  { key: 'angular', label: 'Angular' },
+  { key: 'vanilla', label: 'Vanilla JS' },
 ]
+const KEYS = FRAMEWORKS.map((f) => f.key)
+const LABEL = Object.fromEntries(FRAMEWORKS.map((f) => [f.key, f.label]))
+const FALLBACK_FROM = ['vanilla', 'react']
+
+// --- framework sections -----------------------------------------------------
+
+/** Split markdown into shared text and `::: fw` sections, in order. */
+function parseSections(md) {
+  const parts = []
+  let shared = []
+  let section = null
+  for (const line of md.split('\n')) {
+    const open = /^:::\s+([a-z]+)\s*$/.exec(line)
+    if (!section && open) {
+      if (!KEYS.includes(open[1])) throw new Error(`unknown framework section "${open[1]}"`)
+      parts.push({ type: 'shared', md: shared.join('\n') })
+      shared = []
+      section = { type: 'fw', fw: open[1], lines: [] }
+      continue
+    }
+    if (section && /^:::\s*$/.test(line)) {
+      parts.push({ type: 'fw', fw: section.fw, md: section.lines.join('\n').trim() })
+      section = null
+      continue
+    }
+    ;(section ? section.lines : shared).push(line)
+  }
+  if (section) throw new Error(`unclosed "::: ${section.fw}" section`)
+  parts.push({ type: 'shared', md: shared.join('\n') })
+  return parts
+}
+
+/** Consecutive sections with only whitespace between them form one group. */
+function groupSections(parts) {
+  const out = []
+  for (const p of parts) {
+    const prev = out[out.length - 1]
+    if (p.type === 'shared' && !p.md.trim() && prev?.type === 'group') continue
+    if (p.type === 'fw') {
+      // A second section for the same framework starts a new group: two
+      // adjacent examples, not two versions of one.
+      if (prev?.type === 'group' && !prev.sections.some((s) => s.fw === p.fw)) prev.sections.push(p)
+      else out.push({ type: 'group', sections: [p] })
+      continue
+    }
+    out.push(p)
+  }
+  return out
+}
+
+/** `@elitegrid/__FW__` code blocks become a group with one section per framework. */
+function expandPackagePlaceholders(md) {
+  // Inside a section the framework is known: substitute it in place.
+  let fw = null
+  md = md
+    .split('\n')
+    .map((line) => {
+      const open = /^:::\s+([a-z]+)\s*$/.exec(line)
+      if (open) fw = open[1]
+      else if (/^:::\s*$/.test(line)) fw = null
+      return fw ? line.replaceAll('__FW__', fw) : line
+    })
+    .join('\n')
+  return md.replace(/^```[^\n]*\n(?:(?!^```)[\s\S])*?@elitegrid\/__FW__[\s\S]*?^```$/gm, (block) =>
+    KEYS.map((fw) => `::: ${fw}\n\n${block.replaceAll('__FW__', fw)}\n\n:::`).join('\n\n')
+  )
+}
+
+const isTodo = (s) => s.md.trim() === 'TODO'
+const hasCode = (s) => /^```/m.test(s.md)
+
+/**
+ * Back to markdown, with inert placeholder paragraphs where the HTML wrappers
+ * go. Rendering the whole page in ONE pass is deliberate: rehype-slug then
+ * de-duplicates heading ids across sections ("try-it-live", "try-it-live-1"),
+ * which rendering each section separately would not.
+ */
+function toMarkedMarkdown(items, file) {
+  const out = []
+  for (const item of items) {
+    if (item.type === 'shared') {
+      out.push(item.md)
+      continue
+    }
+    const real = item.sections.filter((s) => !isTodo(s))
+    const byFw = new Map(real.map((s) => [s.fw, s]))
+    if (byFw.size !== real.length) throw new Error(`${file}: a group has two sections for one framework`)
+    const sections = [...real]
+    const multi = item.sections.length > 1
+    if (multi && real.length && real.every(hasCode)) {
+      const source = FALLBACK_FROM.map((fw) => byFw.get(fw)).find(Boolean) ?? real[0]
+      for (const fw of KEYS) {
+        if (byFw.has(fw)) continue
+        const note = `> There is no ${LABEL[fw]} version of this example yet. The options are the same in every adapter, so here is the ${LABEL[source.fw]} one.`
+        // A live demo runs once per page; the copy stays static.
+        const body = source.md.replace(/^\[\[LIVE_DEMO:[^\]]*\]\]\s*$/gm, '')
+        sections.push({ fw, md: `${note}\n\n${body}`, fallback: true })
+      }
+    }
+    if (!sections.length) continue
+    sections.sort((a, b) => KEYS.indexOf(a.fw) - KEYS.indexOf(b.fw))
+    out.push(`[[FW_GROUP:${multi ? 'tabs' : 'note'}]]`)
+    for (const s of sections) out.push(`[[FW_OPEN:${s.fw}]]`, s.md, '[[FW_CLOSE]]')
+    out.push('[[FW_GROUP_END]]')
+  }
+  return out.join('\n\n')
+}
+
+const TABS =
+  '<div class="fw-tabs" role="group" aria-label="Framework">' +
+  FRAMEWORKS.map((f) => `<button type="button" class="fw-tab" data-fw-tab="${f.key}">${f.label}</button>`).join('') +
+  '</div>'
+
+function replaceMarkers(html) {
+  return html
+    .replace(/<p>\[\[FW_GROUP:(tabs|note)\]\]<\/p>/g, (_, kind) =>
+      kind === 'tabs' ? `<div class="fw-group">${TABS}` : '<div class="fw-group fw-group--note">'
+    )
+    .replace(/<p>\[\[FW_OPEN:([a-z]+)\]\]<\/p>/g, '<div class="fw-s" data-fw-only="$1">')
+    .replace(/<p>\[\[FW_CLOSE\]\]<\/p>/g, '</div>')
+    .replace(/<p>\[\[FW_GROUP_END\]\]<\/p>/g, '</div>')
+}
 
 // --- markdown helpers -------------------------------------------------------
 
@@ -42,31 +181,35 @@ function stripLeadingH1(md) {
   return md.replace(/^#\s+.*(\r?\n)+/, '')
 }
 
-// Rewrite a manual's relative links to live /docs/<framework>/... routes.
-function rewriteLinks(md, framework) {
+// Relative chapter links become /docs/<slug> routes.
+function rewriteLinks(md) {
   return md
-    .replace(/\]\(\.\/(?:\d+)-([a-z0-9-]+)\.md(#[a-z0-9-]+)?\)/gi, `](/docs/${framework}/$1$2)`)
-    .replace(/\]\(\.\/README\.md\)/gi, `](/docs/${framework})`)
-    .replace(/\]\(\.?\/?examples\/?[^)]*\)/gi, `](/docs/${framework}/getting-started)`)
+    .replace(/\]\(\.\/(?:\d+)-([a-z0-9-]+)\.md(#[a-z0-9-]+)?\)/gi, '](/docs/$1$2)')
+    .replace(/\]\(\.\/README\.md\)/gi, '](/docs)')
 }
 
-// Extract h2/h3 for the "On this page" rail. github-slugger matches rehype-slug.
+// The "On this page" rail. github-slugger matches rehype-slug, and walking the
+// same marked markdown keeps the ids identical. Headings inside a framework
+// section carry that framework, so the rail can hide them with the section.
 function extractToc(md) {
   const slugger = new GithubSlugger()
   const items = []
   let inFence = false
+  let fw = null
   for (const line of md.split('\n')) {
     if (/^\s*```/.test(line)) { inFence = !inFence; continue }
     if (inFence) continue
+    const open = /^\[\[FW_OPEN:([a-z]+)\]\]$/.exec(line)
+    if (open) { fw = open[1]; continue }
+    if (line === '[[FW_CLOSE]]') { fw = null; continue }
     const m = /^(#{2,3})\s+(.*)$/.exec(line)
     if (!m) continue
-    const depth = m[1].length
     const text = m[2]
       .replace(/`([^`]+)`/g, '$1')
       .replace(/\*\*([^*]+)\*\*/g, '$1')
       .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
       .trim()
-    items.push({ depth, text, id: slugger.slug(text) })
+    items.push({ depth: m[1].length, text, id: slugger.slug(text), ...(fw ? { fw } : {}) })
   }
   return items
 }
@@ -79,16 +222,8 @@ const processor = unified()
   .use(rehypeShiki, { theme: 'github-dark-default' })
   .use(rehypeStringify)
 
-async function renderMarkdown(md) {
-  return String(await processor.process(md))
-}
-
-// Pull "| 01 | [Title](./01-x.md) | blurb |" rows from the README for nav blurbs.
-// The number cell also accepts an em dash: the Modules chapter is deliberately
-// unnumbered (it sits second in the sidebar but last in file order, so any
-// number it carried would contradict one of the two), and it still needs its
-// nav blurb. The `./NN-slug.md` link is what keeps this anchored to a real
-// chapter row rather than matching any two-column table.
+// Pull "| 01 | [Title](./01-x.md) | blurb |" rows from the overview for nav
+// blurbs. The number cell also accepts an em dash (unnumbered chapters).
 function parseBlurbs(readme) {
   const map = {}
   const re = /\|\s*(?:\d+|—)\s*\|\s*\[[^\]]+\]\(\.\/\d+-([a-z0-9-]+)\.md\)\s*\|\s*([^|]+?)\s*\|/gi
@@ -97,52 +232,28 @@ function parseBlurbs(readme) {
   return map
 }
 
-// Embed live-demo placeholders into baked HTML, without touching the
-// shiki/remark pipeline. Authoring convention: a fenced code block
-// immediately followed (after a blank line) by a lone marker paragraph
-// `[[LIVE_DEMO:framework:index]]` in the raw markdown. That marker is inert
-// plain text to remark (renders as a plain `<p>`), so every other code block
-// and the rest of the pipeline is completely unaffected. We pull the *raw*
-// source (not the shiki-highlighted HTML) out of the markdown here, because
-// the client needs plain text to hand to Babel at runtime, not markup.
-// The code group must not itself contain a fence-closing sequence — with a
-// plain lazy `[\s\S]*?` the regex doesn't respect fence pairing and can skip
-// straight from the *first* fence in the whole document to whichever later
-// "```" happens to precede a marker, silently grabbing the wrong block's
-// content. `(?:(?!\n```)[\s\S])*` forces each fence to close at its own next
-// "\n```", so this only ever matches the fence immediately before the marker.
+// Live demos: a fenced block followed by a lone `[[LIVE_DEMO:framework:index]]`
+// paragraph becomes a placeholder the client mounts a sandbox into. The fence
+// group must not span a closing fence, or it would grab the wrong block.
 const LIVE_DEMO_RE = /```(\w+)\n((?:(?!\n```)[\s\S])*)\n```\s*\n+\s*\[\[LIVE_DEMO:(\w+):(\d+)\]\]/g
 
-function injectLiveDemos(rawBody, html) {
+function injectLiveDemos(md, html) {
   let out = html
   let m
-  // Source .md files are CRLF — normalize so the literal \n's in
-  // LIVE_DEMO_RE actually match, and so the extracted code (which gets
-  // shipped to the browser and fed to Babel) is clean LF-only.
-  const normalized = rawBody.replace(/\r\n/g, '\n')
   LIVE_DEMO_RE.lastIndex = 0
-  while ((m = LIVE_DEMO_RE.exec(normalized))) {
+  while ((m = LIVE_DEMO_RE.exec(md))) {
     const [, , code, framework, index] = m
     const b64 = Buffer.from(code, 'utf8').toString('base64')
-    const marker = `[[LIVE_DEMO:${framework}:${index}]]`
     const div = `<div class="docs-live-demo" data-framework="${framework}" data-code="${b64}"></div>`
-    // Exact-string match confirmed against this repo's actual remark/rehype
-    // output; fall back to a looser regex if a future dependency bump ever
-    // changes how the marker paragraph is serialized.
-    const exact = `<p>${marker}</p>`
-    if (out.includes(exact)) {
-      out = out.replace(exact, div)
-    } else {
-      out = out.replace(new RegExp(`<p>\\s*\\[\\[LIVE_DEMO:${framework}:${index}\\]\\]\\s*</p>`), div)
-    }
+    out = out.replace(`<p>[[LIVE_DEMO:${framework}:${index}]]</p>`, div)
   }
   return out
 }
 
 // --- build ------------------------------------------------------------------
 
-async function buildPage(dir, file, framework, titleOverride, blurb) {
-  const raw = await readFile(path.join(ROOT, dir, file), 'utf8')
+async function buildPage(file, titleOverride, blurb) {
+  const raw = (await readFile(path.join(SRC, file), 'utf8')).replace(/\r\n/g, '\n')
 
   const h1 = /^#\s+(.*)$/m.exec(raw)?.[1] ?? ''
   let num = ''
@@ -154,93 +265,44 @@ async function buildPage(dir, file, framework, titleOverride, blurb) {
   }
 
   const slug = /^(\d+)-(.+)\.md$/.exec(file)?.[2] ?? ''
-  const body = rewriteLinks(stripLeadingH1(raw), framework)
+  const body = rewriteLinks(stripLeadingH1(raw))
+  const items = groupSections(parseSections(expandPackagePlaceholders(body)))
+  const marked = toMarkedMarkdown(items, file)
+  const html = replaceMarkers(injectLiveDemos(marked, String(await processor.process(marked))))
 
-  const html = injectLiveDemos(body, await renderMarkdown(body))
+  if (/\[\[(FW_|LIVE_DEMO)/.test(html)) throw new Error(`${file}: a marker was left in the HTML`)
+  const todo = items.flatMap((i) => (i.type === 'group' ? i.sections.filter(isTodo).map((s) => s.fw) : []))
 
-  return {
-    num,
-    slug,
-    title,
-    blurb: blurb ?? '',
-    html,
-    toc: extractToc(body),
-  }
-}
-
-// Read the manuals already baked into OUT_FILE so we can preserve content for
-// a framework whose source folder has since been deleted.
-async function loadExistingManuals() {
-  if (!existsSync(OUT_FILE)) return []
-  try {
-    const src = await readFile(OUT_FILE, 'utf8')
-    return JSON.parse(src)
-  } catch (err) {
-    console.warn('  could not parse existing docs-content.json:', err.message)
-    return []
-  }
-}
-
-async function buildManual({ framework, label, dir }) {
-  const files = (await readdir(path.join(ROOT, dir))).filter((f) =>
-    f.endsWith('.md')
-  )
-
-  const readme = await readFile(path.join(ROOT, dir, 'README.md'), 'utf8')
-  const blurbs = parseBlurbs(readme)
-
-  const overview = await buildPage(
-    dir,
-    'README.md',
-    framework,
-    'Overview',
-    `Start here — the ${label} manual for EliteGrid`
-  )
-
-  const chapterFiles = files
-    .filter((f) => /^\d+-/.test(f))
-    .sort((a, b) => a.localeCompare(b))
-
-  const chapters = []
-  for (const file of chapterFiles) {
-    const slug = /^\d+-(.+)\.md$/.exec(file)[1]
-    chapters.push(await buildPage(dir, file, framework, null, blurbs[slug]))
-  }
-
-  console.log(`  built ${framework}: overview + ${chapters.length} chapters`)
-  return { framework, label, overview, chapters }
+  return { page: { num, slug, title, blurb: blurb ?? '', html, toc: extractToc(marked) }, todo }
 }
 
 async function main() {
-  const existing = await loadExistingManuals()
-  const manuals = []
+  const files = (await readdir(SRC)).filter((f) => f.endsWith('.md'))
+  const readme = await readFile(path.join(SRC, 'README.md'), 'utf8')
+  const blurbs = parseBlurbs(readme)
 
-  for (const cfg of MANUALS) {
-    if (existsSync(path.join(ROOT, cfg.dir))) {
-      // Source present — (re)build from markdown.
-      manuals.push(await buildManual(cfg))
-    } else {
-      // Source deleted — keep whatever was previously baked, so the docs stay
-      // live even without the source folder.
-      const prev = existing.find((m) => m.framework === cfg.framework)
-      if (prev) {
-        console.log(`  reuse ${cfg.framework}: source ${cfg.dir}/ missing, kept baked content`)
-        manuals.push(prev)
-      } else {
-        console.warn(`  skip ${cfg.framework}: source ${cfg.dir}/ missing and nothing baked`)
-      }
+  const todo = {}
+  const { page: overview, todo: t0 } = await buildPage('README.md', 'Overview', 'Start here — the EliteGrid manual')
+  if (t0.length) todo['README.md'] = t0
+
+  const chapters = []
+  for (const file of files.filter((f) => /^\d+-/.test(f)).sort()) {
+    const slug = /^\d+-(.+)\.md$/.exec(file)[1]
+    const { page, todo: t } = await buildPage(file, null, blurbs[slug])
+    chapters.push(page)
+    if (t.length) todo[file] = t
+  }
+
+  await writeFile(OUT_FILE, JSON.stringify({ frameworks: FRAMEWORKS, overview, chapters }, null, 2) + '\n', 'utf8')
+  console.log(`Wrote ${OUT_FILE}: overview + ${chapters.length} chapters`)
+  const left = Object.entries(todo)
+  if (left.length) {
+    console.log(`  sections still TODO (shown as the vanilla example where possible):`)
+    for (const [file, fws] of left) {
+      const counts = KEYS.map((k) => [k, fws.filter((f) => f === k).length]).filter(([, n]) => n)
+      console.log(`    ${file}: ${counts.map(([k, n]) => `${k} ${n}`).join(', ')}`)
     }
   }
-
-  if (manuals.length === 0) {
-    console.warn('No manual content available — leaving existing lib/docs-content.ts untouched.')
-    return
-  }
-
-  const out = JSON.stringify(manuals, null, 2) + '\n'
-
-  await writeFile(OUT_FILE, out, 'utf8')
-  console.log(`Wrote ${OUT_FILE} (${manuals.length} manual${manuals.length > 1 ? 's' : ''})`)
 }
 
 main().catch((err) => {
