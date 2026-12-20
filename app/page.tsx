@@ -3,7 +3,6 @@ import Link from 'next/link'
 import GridDemo from '@/components/GridDemo'
 import Nav from '@/components/landing/Nav'
 import Reveal from '@/components/landing/Reveal'
-import AnimatedStat from '@/components/landing/AnimatedStat'
 import InstallCommand, { InstallButton } from '@/components/landing/InstallCommand'
 import { DEMOS } from '@/lib/demos/meta'
 import FeatureClusters from '@/components/landing/FeatureClusters'
@@ -311,11 +310,6 @@ export default function Home() {
                 left column's width. */}
             <div className="flex flex-wrap justify-center items-center gap-x-6 gap-y-3 mt-9 text-[13px] text-[#525252] dark:text-[#7a8399]">
               <span className="inline-flex items-center gap-1.5">
-                <AnimatedStat target={7405}className="font-heading font-extrabold text-[17px] leading-none tracking-[-0.02em] text-[#18181b] dark:text-[#edf0fa]" />
-                passing tests
-              </span>
-              <span className="w-px h-3.5 bg-black/[0.14] dark:bg-white/[0.14]" />
-              <span className="inline-flex items-center gap-1.5">
                 <span className="font-heading font-extrabold text-[17px] leading-none tracking-[-0.02em] text-[#18181b] dark:text-[#edf0fa]">96 kB</span>
                 every module, gzipped
               </span>
@@ -337,7 +331,7 @@ export default function Home() {
               <span className="w-[3px] h-[3px] rounded-full bg-current opacity-50" />
               <span>Angular 18+</span>
               <span className="w-[3px] h-[3px] rounded-full bg-current opacity-50" />
-              <span>No framework</span>
+              <span>Vanilla JS</span>
               <span className="w-[3px] h-[3px] rounded-full bg-current opacity-50" />
               <span>WCAG 2.1 AA</span>
             </div>
@@ -611,7 +605,7 @@ export default function Home() {
           <Reveal className="h-full">
             <section className={`${cardBase} rounded-[16px] p-6 h-full`}>
               <h3 className="font-heading font-bold text-[16px] mb-1">On npm now, in 0.3.0</h3>
-              <p className="font-code text-[11.5px] text-[#16a34a] mb-4">32 features · 5 adapters · 7,405 passing tests</p>
+              <p className="font-code text-[11.5px] text-[#16a34a] mb-4">32 features · 5 adapters</p>
               <ul className="flex flex-col gap-2.5 list-none p-0 m-0">
                 {landingOnNpm.map(item => (
                   <li key={item} className="flex items-start gap-2.5 text-[13.5px] leading-[1.5] text-[#525252] dark:text-[#7a8399]">

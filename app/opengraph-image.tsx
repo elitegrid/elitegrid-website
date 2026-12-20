@@ -131,15 +131,14 @@ export default function OGImage() {
               margin: 0,
             }}
           >
-            Grouped config API · React, Vue & JS adapters · WCAG 2.1 AA · Zero dependencies
+            Grouped config API · React, Vue, Svelte, Angular & JS adapters · WCAG 2.1 AA · Zero dependencies
           </p>
         </div>
 
         {/* Bottom: Stats */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '48px', position: 'relative' }}>
           {[
-            { value: '1,000', label: 'passing tests' },
-            { value: '13', label: 'core plugins' },
+            { value: '16', label: 'core plugins' },
             { value: '0', label: 'dependencies' },
             { value: '100%', label: 'TypeScript' },
           ].map((s) => (
