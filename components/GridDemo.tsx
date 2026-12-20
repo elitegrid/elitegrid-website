@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, useCallback } from 'react'
-import { LOADING_DOC, buildDemoSrcDoc } from '@/lib/gridDemoSrcDoc'
+import { buildDemoSrcDoc } from '@/lib/gridDemoSrcDoc'
 
 type Theme = 'light' | 'dark'
 type Density = 'compact' | 'normal' | 'comfortable'
@@ -40,11 +40,10 @@ export default function GridDemo({
   const [selectedCount, setSelectedCount] = useState(0)
   const [filteredCount, setFilteredCount] = useState(500)
   const [ready, setReady] = useState(false)
-  const [srcDoc, setSrcDoc] = useState(LOADING_DOC)
-
-  useEffect(() => {
-    setSrcDoc(buildDemoSrcDoc(window.location.origin, { variant }))
-  }, [variant])
+  // Built on the server with relative URLs (an about:srcdoc frame resolves
+  // them against this page), so the frame starts loading while the HTML is
+  // still parsing instead of after hydration.
+  const srcDoc = buildDemoSrcDoc('', { variant })
 
   const send = useCallback((msg: object) => {
     iframeRef.current?.contentWindow?.postMessage(msg, '*')
@@ -67,6 +66,7 @@ export default function GridDemo({
       if (e.data?.type === 'FILTER_CHANGED')    setFilteredCount(e.data.filteredCount ?? 500)
     }
     window.addEventListener('message', handler)
+    send({ type: 'PING' })
     return () => window.removeEventListener('message', handler)
   }, [send, siteTheme])
 

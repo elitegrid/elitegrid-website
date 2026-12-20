@@ -196,7 +196,7 @@ export function buildDemoSrcDoc(origin: string, demo: DemoSource): string {
   <meta charset="UTF-8" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <!-- The library's real stylesheet, shipped beside the bundles by
        \`pnpm build:cdn\`. Every floating surface the grid owns — the column and
        context menus, filter popovers, the floating filter row, the set-filter
@@ -208,10 +208,10 @@ export function buildDemoSrcDoc(origin: string, demo: DemoSource): string {
   <script type="importmap">
   {
     "imports": {
-      "react":             "https://esm.sh/react@18.3.1",
-      "react-dom":         "https://esm.sh/react-dom@18.3.1",
-      "react-dom/client":  "https://esm.sh/react-dom@18.3.1/client",
-      "react/jsx-runtime": "https://esm.sh/react@18.3.1/jsx-runtime",
+      "react":             "${origin}/cdn/vendor/react.js",
+      "react-dom":         "${origin}/cdn/vendor/react-dom.js",
+      "react-dom/client":  "${origin}/cdn/vendor/react-dom-client.js",
+      "react/jsx-runtime": "${origin}/cdn/vendor/jsx-runtime.js",
       "@elitegrid/core":   "${origin}/cdn/core.js",
       "@elitegrid/react":  "${origin}/cdn/react.js"
     }

@@ -1,11 +1,6 @@
 // Shared builder for the sandboxed iframe that mounts a live @elitegrid/react
 // grid. Used by the landing page's GridDemo.
 
-export const LOADING_DOC = `<!DOCTYPE html><html><head><style>
-  body{margin:0;display:flex;align-items:center;justify-content:center;
-       height:100vh;font-family:system-ui;color:#6b7280;font-size:0.875rem;background:#fff;}
-</style></head><body><span>Loading…</span></body></html>`
-
 export interface GridDemoOptions {
   /** Number of synthetic rows to generate. */
   rowCount?: number
@@ -34,7 +29,7 @@ export function buildDemoSrcDoc(origin: string, opts: GridDemoOptions = {}): str
   <meta charset="UTF-8" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <!-- The library's real stylesheet, shipped beside the bundles by
        \`pnpm build:cdn\`. Required, not optional: the column menu, context menu,
        filter popovers and cell editors are styled only here, and without it
@@ -127,15 +122,22 @@ export function buildDemoSrcDoc(origin: string, opts: GridDemoOptions = {}): str
   <script type="importmap">
   {
     "imports": {
-      "react":             "https://esm.sh/react@18.3.1",
-      "react-dom":         "https://esm.sh/react-dom@18.3.1",
-      "react-dom/client":  "https://esm.sh/react-dom@18.3.1/client",
-      "react/jsx-runtime": "https://esm.sh/react@18.3.1/jsx-runtime",
+      "react":             "${origin}/cdn/vendor/react.js",
+      "react-dom":         "${origin}/cdn/vendor/react-dom.js",
+      "react-dom/client":  "${origin}/cdn/vendor/react-dom-client.js",
+      "react/jsx-runtime": "${origin}/cdn/vendor/jsx-runtime.js",
       "@elitegrid/core":   "${origin}/cdn/core.js",
       "@elitegrid/react":  "${origin}/cdn/react.js"
     }
   }
   <\/script>
+  <!-- Fetch every module at once instead of discovering them one import at a
+       time. After the import map: a module fetch before it makes Chrome reject the map. -->
+  <link rel="modulepreload" href="${origin}/cdn/core.js" />
+  <link rel="modulepreload" href="${origin}/cdn/react.js" />
+  <link rel="modulepreload" href="${origin}/cdn/vendor/react.js" />
+  <link rel="modulepreload" href="${origin}/cdn/vendor/react-dom-client.js" />
+  <link rel="modulepreload" href="${origin}/cdn/vendor/jsx-runtime.js" />
 </head>
 <body>
   <div id="root" style="height:100%;display:flex;flex-direction:column;">
@@ -522,16 +524,23 @@ export function buildDemoSrcDoc(origin: string, opts: GridDemoOptions = {}): str
       root.render(React.createElement(Grid, { grid }))
 
       requestAnimationFrame(() => requestAnimationFrame(() => {
+        gridReady = true
         window.parent.postMessage({ type: 'GRID_READY', totalCount: data.length }, '*')
       }))
     }
 
+    // The frame is in the server HTML, so it can finish before the page
+    // hydrates and miss GRID_READY. The page sends PING once it listens.
+    let gridReady = false
     mountGrid('normal')
 
     // ── Message listener ──────────────────────────────────────────
     window.addEventListener('message', ev => {
       if (!ev.data) return
       const { type, theme, density } = ev.data
+      if (type === 'PING' && gridReady) {
+        window.parent.postMessage({ type: 'GRID_READY', totalCount: data.length }, '*')
+      }
       if (type === 'SET_THEME') {
         applyTheme(theme)
       }

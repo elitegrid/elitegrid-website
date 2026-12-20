@@ -136,7 +136,7 @@ export function buildReactIframeSrcDoc(origin: string): string {
   <meta charset="UTF-8"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
   <!-- The library stylesheet, shipped beside the bundles by the build:cdn script.
        Every floating surface the grid owns - column and context menus, filter
        popovers, the floating filter row, the set-filter list, the cell editors -
@@ -147,10 +147,10 @@ export function buildReactIframeSrcDoc(origin: string): string {
   <style>${IFRAME_CSS}</style>
   <script type="importmap">{
     "imports":{
-      "react":"https://esm.sh/react@18.3.1",
-      "react-dom":"https://esm.sh/react-dom@18.3.1",
-      "react-dom/client":"https://esm.sh/react-dom@18.3.1/client",
-      "react/jsx-runtime":"https://esm.sh/react@18.3.1/jsx-runtime",
+      "react":"${origin}/cdn/vendor/react.js",
+      "react-dom":"${origin}/cdn/vendor/react-dom.js",
+      "react-dom/client":"${origin}/cdn/vendor/react-dom-client.js",
+      "react/jsx-runtime":"${origin}/cdn/vendor/jsx-runtime.js",
       "@elitegrid/core":"${origin}/cdn/core.js",
       "@elitegrid/react":"${origin}/cdn/react.js"
     }
@@ -224,7 +224,7 @@ export function buildVueIframeSrcDoc(origin: string): string {
   <meta charset="UTF-8"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
   <!-- The library stylesheet, shipped beside the bundles by the build:cdn script.
        Every floating surface the grid owns - column and context menus, filter
        popovers, the floating filter row, the set-filter list, the cell editors -
@@ -315,7 +315,7 @@ export function buildVanillaIframeSrcDoc(origin: string): string {
   <meta charset="UTF-8"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
   <!-- The library stylesheet, shipped beside the bundles by the build:cdn script.
        Every floating surface the grid owns - column and context menus, filter
        popovers, the floating filter row, the set-filter list, the cell editors -
@@ -326,10 +326,10 @@ export function buildVanillaIframeSrcDoc(origin: string): string {
   <style>${IFRAME_CSS}</style>
   <script type="importmap">{
     "imports":{
-      "react":"https://esm.sh/react@18.3.1",
-      "react-dom":"https://esm.sh/react-dom@18.3.1",
-      "react-dom/client":"https://esm.sh/react-dom@18.3.1/client",
-      "react/jsx-runtime":"https://esm.sh/react@18.3.1/jsx-runtime",
+      "react":"${origin}/cdn/vendor/react.js",
+      "react-dom":"${origin}/cdn/vendor/react-dom.js",
+      "react-dom/client":"${origin}/cdn/vendor/react-dom-client.js",
+      "react/jsx-runtime":"${origin}/cdn/vendor/jsx-runtime.js",
       "@elitegrid/core":"${origin}/cdn/core.js",
       "@elitegrid/react":"${origin}/cdn/react.js"
     }
