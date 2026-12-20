@@ -32,9 +32,17 @@ export default function DocsFramework({ keys }: { keys: string[] }) {
       const btn = (e.target as Element | null)?.closest<HTMLElement>('[data-fw-tab]')
       const fw = btn?.dataset.fwTab
       if (!btn || !fw || !keys.includes(fw)) return
-      // Keep the clicked tab row where it is: switching changes the height
-      // of every section above it.
+      // Keep the tab row the reader clicked at the same spot on screen:
+      // switching changes the height of every section above it. The clicked
+      // button lives in the section that is about to be hidden, so the anchor
+      // afterwards is the matching tab row (same code block index) in the
+      // section that is about to show.
       const top = btn.getBoundingClientRect().top
+      const group = btn.closest('.fw-group')
+      const section = btn.closest('[data-fw-only]')
+      const rows = section ? [...section.querySelectorAll('.fw-tabs')] : []
+      const index = rows.indexOf(btn.closest('.fw-tabs')!)
+
       html.dataset.fw = fw
       try {
         localStorage.setItem(FW_STORAGE_KEY, fw)
@@ -42,7 +50,16 @@ export default function DocsFramework({ keys }: { keys: string[] }) {
         // Private mode: the choice lasts for this page only.
       }
       sync(keys)
-      window.scrollBy(0, btn.getBoundingClientRect().top - top)
+
+      let anchor: Element = btn
+      if (group && index >= 0) {
+        const next = group.querySelector(`:scope > [data-fw-only="${fw}"]`)
+        const nextRows = next ? next.querySelectorAll('.fw-tabs') : []
+        anchor = nextRows[Math.min(index, nextRows.length - 1)] ?? next ?? group
+      }
+      // Absolute, from a fresh measurement, so it stays right even if the
+      // browser's own scroll anchoring already moved the page.
+      window.scrollTo({ top: window.scrollY + anchor.getBoundingClientRect().top - top, behavior: 'instant' })
     }
 
     document.addEventListener('click', onClick)
