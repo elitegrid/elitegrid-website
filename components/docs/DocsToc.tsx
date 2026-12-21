@@ -52,7 +52,7 @@ export default function DocsToc({
             {items.map((item) => {
               const active = item.id === activeId
               return (
-                <li key={item.id}>
+                <li key={item.id} data-fw-only={item.fw}>
                   <a
                     href={`#${item.id}`}
                     className={[

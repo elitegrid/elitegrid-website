@@ -25,13 +25,19 @@
 ───────────────────────────────────────────────────────────────── */
 
 /*
- * Variables are declared on both :root (global default) AND .yg-grid
- * (per-instance override). Two grids on the same page can have different
- * themes by applying different theme classes — .yg-theme-light / .yg-theme-dark
- * — each of which re-declares the variables scoped to that grid container.
+ * Declared on :root ALONE, and that is deliberate — matching the vanilla
+ * adapter, which always did. The second selector here was .yg-grid, which is
+ * (0,1,0) and therefore beat the :root override this file's own usage note
+ * (see DARK THEME below) tells developers to write:
+ *
+ *   @media (prefers-color-scheme: dark) { :root { --eg-row-bg: … } }
+ *
+ * The advice silently no-opped. Per-instance themes do not need .yg-grid here:
+ * the .yg-theme-dark block below is what scopes a theme to one grid container,
+ * and a portalled surface carries the token classes from gridThemeClasses
+ * while still inheriting these defaults from :root.
  */
-:root,
-.yg-grid {
+:root {
   /* ── Brand ──────────────────────────────── */
   --eg-primary: #5a5ded; /* accent — sort indicators, focus rings, active states. NOT #6366f1: white on that was 4.47:1 against the 4.5 AA needs, and white is already the highest-contrast label possible, so the only lever was the accent itself. 4.97:1, and every other surface it paints improved with it — as a graphic on white 4.47→4.97, on the header 4.27→4.76, the selected-row border 3.99→4.45. */
   --eg-primary-light: #eef2ff; /* light tint — filtered column header bg */
@@ -133,14 +139,8 @@
   --eg-tooltip-font-size: 0.75rem; /* tooltip text size */
 
   /* ── Row detail panel (D8) ────────────── */
-  --eg-row-detail-bg: var(
-    --eg-row-bg
-  ); /* the expanded panel's surface — follows the row by default, so the panel reads as part of the row it belongs to */
 
   /* ── Row numbers strip (A11) ──────────── */
-  --eg-row-number-color: var(
-    --eg-muted-text
-  ); /* the ordinal's text colour — the strip is chrome, not data */
 
   /* ── Sticky group headings (B5-UX) ────── */
   --eg-group-sticky-shadow: 0 2px 4px -2px rgba(0, 0, 0, 0.18); /* the shadow a stuck heading casts over the rows scrolling under it */
@@ -169,25 +169,25 @@
      menu can now be restyled without the filter popover following it, which
      is the defect A this closes — see §1.
      The chain is deliberately visible: a reader can break it at either end. */
-  --eg-menu-bg: var(--eg-surface); /* column menu (D5) + context menu (D4) surface */
-  --eg-menu-border: var(--eg-border); /* the menu's own edge */
-  --eg-menu-shadow: var(--eg-shadow-popover); /* its elevation */
-  --eg-menu-radius: var(--eg-radius-lg); /* its corners */
-  --eg-menu-text: var(--eg-text); /* item label colour — was --eg-text, i.e. CELL text painting menu chrome */
-  --eg-menu-item-hover-bg: var(--eg-hover-bg); /* the active/hovered item; also the keyboard cursor */
+  
+  
+  
+  
+  
+  
   --eg-menu-item-padding: 0 12px; /* item inset. NOT the item HEIGHT: GridMenu's ITEM_HEIGHT also feeds the placement budget it hands placePopoverAtRect, and CSS the JS cannot read would desync the two — see §4.1 */
-  --eg-menu-separator: var(--eg-cell-border); /* the rule a `separator: true` item draws — was --eg-cell-border, a CELL border on a menu */
+  
   --eg-menu-font-size: 0.875rem; /* one of the handful of sizes a theme shifts as a SET (§2 part 2) */
 
-  --eg-popover-bg: var(--eg-surface); /* filter popover (A4/B3) surface, its inputs and its Clear button */
-  --eg-popover-border: var(--eg-border); /* its edge, its header rule, its input and list borders */
-  --eg-popover-shadow: var(--eg-shadow-popover); /* its elevation */
-  --eg-popover-radius: var(--eg-radius-lg); /* its corners */
+  
+  
+  
+  
   --eg-popover-padding: 12px; /* its inner gutter */
   --eg-popover-font-size: 0.875rem; /* title, inputs and action buttons */
 
-  --eg-set-filter-search-bg: var(--eg-popover-bg); /* B2's search box — its own token so a recessed search field is possible without recolouring the popover */
-  --eg-set-filter-count-color: var(--eg-muted-text); /* the per-value count and the "showing n of m" footer */
+  
+  
   --eg-set-filter-font-size: 0.8125rem; /* B2 runs a step smaller than the popover it sits in, deliberately */
 
   /* ── Chrome bars (core, B1) ────────── */
@@ -195,43 +195,43 @@
      with --eg-header-bg and --eg-header-border, so restyling the COLUMN
      HEADER silently restyled the FOOTER and no override could separate them.
      Its default is still the header, so nothing moves. */
-  --eg-pagination-bg: var(--eg-header-bg); /* the footer band — was --eg-header-bg, shared with the column header */
-  --eg-pagination-border: var(--eg-header-border); /* its top edge — was --eg-header-border, likewise */
-  --eg-pagination-text: var(--eg-muted-text); /* "1–25 of 300" and the page-size label */
-  --eg-pagination-btn-bg: var(--eg-btn-bg); /* a page button at rest */
-  --eg-pagination-btn-border: var(--eg-border); /* its edge */
-  --eg-pagination-btn-text: var(--eg-btn-text); /* its digit */
-  --eg-pagination-active-bg: var(--eg-primary); /* the current page. One of the two surfaces §3.2 had to re-contrast for dark — keep any override's label legible */
-  --eg-pagination-active-text: var(--eg-primary-text); /* the current page's digit */
+  
+  
+  
+  
+  
+  
+  
+  
   --eg-pagination-font-size: 0.875rem; /* the bar's text scale, buttons included */
 
-  --eg-toolbar-border: var(--eg-border-color); /* the export/search bar's bottom edge (--eg-toolbar-bg already existed) */
+  
   --eg-toolbar-padding: 6px 8px; /* its gutter */
-  --eg-toolbar-btn-bg: var(--eg-btn-bg); /* the export button */
-  --eg-toolbar-btn-border: var(--eg-border);
-  --eg-toolbar-btn-text: var(--eg-btn-text);
+  
+  
+  
 
-  --eg-search-bg: var(--eg-btn-bg); /* B1's input — note the default is the BUTTON background, which is what it borrowed: a text field wearing button colours */
-  --eg-search-border: var(--eg-border);
-  --eg-search-text: var(--eg-btn-text); /* likewise button text, by inheritance from that borrow */
-  --eg-search-icon-color: var(--eg-muted-text); /* the magnifier and the clear × */
+  
+  
+  
+  
   --eg-search-font-size: 0.8125rem;
 
   /* ── Floating filters (B3) ──────────── */
-  --eg-floating-filter-bg: var(--eg-surface); /* the always-visible filter input under a header */
-  --eg-floating-filter-border: var(--eg-border);
-  --eg-floating-filter-text: var(--eg-text);
-  --eg-floating-filter-icon-color: var(--eg-muted-text); /* its clear × */
+  
+  
+  
+  
   --eg-floating-filter-font-size: 0.8125rem;
 
   /* ── Cell editor (A2/A12) ───────────── */
-  --eg-editor-bg: var(--eg-row-bg); /* the open editor's field — defaults to the row so an editor reads as the cell it replaced */
-  --eg-editor-text: var(--eg-cell-text);
-  --eg-editor-focus-ring: var(--eg-primary); /* the 2px ring while the value is valid */
-  --eg-editor-invalid-ring: var(--eg-error); /* and while it is not */
+  
+  
+  
+  
   --eg-editor-font-size: 0.875rem;
-  --eg-editor-error-bg: var(--eg-error); /* the validation message's badge */
-  --eg-editor-error-text: var(--eg-error-text); /* its text. This PAIR was 1.91:1 in dark before §3.2 — override both or neither */
+  
+  
   --eg-editor-error-font-size: 0.75rem;
 
   /* ── Overlays — empty, no-results, error ─ */
@@ -242,42 +242,42 @@
      an open question — see §5's note. */
   --eg-overlay-icon-size: 1.5rem; /* the glyph in the empty/no-results circle */
   --eg-overlay-title-size: 0.9375rem;
-  --eg-overlay-title-color: var(--eg-text);
+  
   --eg-overlay-desc-size: 0.8125rem;
-  --eg-overlay-desc-color: var(--eg-muted-text);
+  
   --eg-overlay-error-icon-size: 1.25rem;
   --eg-overlay-error-title-size: 0.875rem;
-  --eg-overlay-error-desc-size: var(--eg-overlay-desc-size); /* was a literal 0.8rem — 0.2px off the empty state's 0.8125rem at a 16px root, which nobody picks on purpose. Kept as its own name so the error panel stays independently sizeable; see design-theming-tokens.md §5.2 */
+  
 
   /* ── Row drag (D6) ──────────────────── */
-  --eg-drag-handle-color: var(--eg-muted-text); /* the grip in the row prefix */
-  --eg-drag-ghost-bg: var(--eg-row-bg); /* the preview that follows the pointer */
-  --eg-drag-ghost-border: var(--eg-primary);
-  --eg-drag-ghost-text: var(--eg-cell-text);
-  --eg-drag-ghost-shadow: var(--eg-shadow-float);
-  --eg-drag-indicator-color: var(--eg-primary); /* the 2px drop line */
+  
+  
+  
+  
+  
+  
 
   /* ── Column group bands (B4) ────────── */
-  --eg-band-bg: var(--eg-header-bg); /* a group band row — its own token, so a two-tone header is possible */
-  --eg-band-text: var(--eg-header-text);
-  --eg-band-border: var(--eg-header-border);
-  --eg-band-toggle-hover-bg: var(--eg-hover-bg); /* the collapse chevron under the pointer */
-  --eg-band-collapsed-color: var(--eg-primary); /* the one state a reader must spot without reading the chevron */
+  
+  
+  
+  
+  
 
   /* ── Grouping panel (B5-UX) ─────────── */
   /* The broadest borrow in §1: the chip's background was --eg-group-band-2,
      which is also the alternating SECTION tint for the whole grid body, so
      recolouring a chip repainted half the rows. */
-  --eg-group-panel-bg: var(--eg-toolbar-bg);
-  --eg-group-panel-border: var(--eg-border-color);
-  --eg-group-panel-text: var(--eg-text);
-  --eg-group-panel-label-color: var(--eg-muted-text); /* the "Group by" caption and the empty hint */
-  --eg-group-panel-chip-bg: var(--eg-group-band-2); /* see above — this is the one worth overriding first */
-  --eg-group-panel-chip-border: var(--eg-border);
-  --eg-group-panel-chip-hover-bg: var(--eg-group-hover-bg); /* the remove × under the pointer — was the body's heading-hover tint */
+  
+  
+  
+  
+  
+  
+  
 
   /* ── Row detail panel (D8) ──────────── */
-  --eg-row-detail-border: var(--eg-row-border); /* the panel's top edge (--eg-row-detail-bg was declared in step 1) */
+  
 
   /* ── Step 6: inline GEOMETRY (design-theming-tokens.md §2 part 2) ─────
      The font sizes and paddings that were inline literals, so no stylesheet
@@ -341,7 +341,7 @@
   /* Pagination */
   --eg-pagination-padding: 8px 12px;
   --eg-pagination-btn-padding: 0 8px;
-  --eg-pagination-select-padding: var(--eg-pagination-btn-padding); /* the rows-per-page select matches the buttons beside it */
+  
   --eg-pagination-ellipsis-padding: 0 4px;
 
   /* Set filter (B2) */
@@ -359,6 +359,94 @@
   --eg-search-clear-padding: 0;
 
 }
+
+/*
+ * ALIAS TOKENS — declared on .yg-grid, not :root, and that placement is the
+ * whole point. A custom property whose value is another token's `var()` resolves
+ * ON THE ELEMENT THAT DECLARES IT, and the result inherits as a literal. So
+ * `--eg-band-bg: var(--eg-header-bg)` declared on :root computes once, there,
+ * against the LIGHT --eg-header-bg — and a .yg-theme-dark grid below it
+ * inherits that light literal no matter what the dark block re-declares.
+ * Measured: the band painted rgb(249, 250, 251) on a dark grid (X-37), the
+ * context menu painted white on a dark grid (D4 4.11), and 55 more tokens
+ * were wrong the same way.
+ *
+ * .yg-grid is where the theme class lands — gridThemeClasses() emits
+ * "yg-grid yg-theme-<t> yg-density-<d>", and a portalled surface carries all
+ * three — so re-declaring the aliases here re-resolves each one against the
+ * element's own themed base token.
+ *
+ * Base tokens stay on :root alone so the documented
+ * `@media (prefers-color-scheme: dark) { :root { … } }` override still works.
+ * Override a BASE token, not an alias; an alias is derived.
+ */
+.yg-grid {
+  --eg-menu-bg: var(--eg-surface); /* column menu (D5) + context menu (D4) surface */
+  --eg-menu-border: var(--eg-border); /* the menu's own edge */
+  --eg-menu-shadow: var(--eg-shadow-popover); /* its elevation */
+  --eg-menu-radius: var(--eg-radius-lg); /* its corners */
+  --eg-menu-text: var(--eg-text); /* item label colour — was --eg-text, i.e. CELL text painting menu chrome */
+  --eg-menu-item-hover-bg: var(--eg-hover-bg); /* the active/hovered item; also the keyboard cursor */
+  --eg-menu-separator: var(--eg-cell-border); /* the rule a `separator: true` item draws — was --eg-cell-border, a CELL border on a menu */
+  --eg-popover-bg: var(--eg-surface); /* filter popover (A4/B3) surface, its inputs and its Clear button */
+  --eg-popover-border: var(--eg-border); /* its edge, its header rule, its input and list borders */
+  --eg-popover-shadow: var(--eg-shadow-popover); /* its elevation */
+  --eg-popover-radius: var(--eg-radius-lg); /* its corners */
+  --eg-set-filter-search-bg: var(--eg-popover-bg); /* B2's search box — its own token so a recessed search field is possible without recolouring the popover */
+  --eg-set-filter-count-color: var(--eg-muted-text); /* the per-value count and the "showing n of m" footer */
+  --eg-pagination-bg: var(--eg-header-bg); /* the footer band — was --eg-header-bg, shared with the column header */
+  --eg-pagination-border: var(--eg-header-border); /* its top edge — was --eg-header-border, likewise */
+  --eg-pagination-text: var(--eg-muted-text); /* "1–25 of 300" and the page-size label */
+  --eg-pagination-btn-bg: var(--eg-btn-bg); /* a page button at rest */
+  --eg-pagination-btn-border: var(--eg-border); /* its edge */
+  --eg-pagination-btn-text: var(--eg-btn-text); /* its digit */
+  --eg-pagination-active-bg: var(--eg-primary); /* the current page. One of the two surfaces §3.2 had to re-contrast for dark — keep any override's label legible */
+  --eg-pagination-active-text: var(--eg-primary-text); /* the current page's digit */
+  --eg-toolbar-border: var(--eg-border-color); /* the export/search bar's bottom edge (--eg-toolbar-bg already existed) */
+  --eg-toolbar-btn-bg: var(--eg-btn-bg); /* the export button */
+  --eg-toolbar-btn-border: var(--eg-border);
+  --eg-toolbar-btn-text: var(--eg-btn-text);
+  --eg-search-bg: var(--eg-btn-bg); /* B1's input — note the default is the BUTTON background, which is what it borrowed: a text field wearing button colours */
+  --eg-search-border: var(--eg-border);
+  --eg-search-text: var(--eg-btn-text); /* likewise button text, by inheritance from that borrow */
+  --eg-search-icon-color: var(--eg-muted-text); /* the magnifier and the clear × */
+  --eg-floating-filter-bg: var(--eg-surface); /* the always-visible filter input under a header */
+  --eg-floating-filter-border: var(--eg-border);
+  --eg-floating-filter-text: var(--eg-text);
+  --eg-floating-filter-icon-color: var(--eg-muted-text); /* its clear × */
+  --eg-editor-bg: var(--eg-row-bg); /* the open editor's field — defaults to the row so an editor reads as the cell it replaced */
+  --eg-editor-text: var(--eg-cell-text);
+  --eg-editor-focus-ring: var(--eg-primary); /* the 2px ring while the value is valid */
+  --eg-editor-invalid-ring: var(--eg-error); /* and while it is not */
+  --eg-editor-error-bg: var(--eg-error); /* the validation message's badge */
+  --eg-editor-error-text: var(--eg-error-text); /* its text. This PAIR was 1.91:1 in dark before §3.2 — override both or neither */
+  --eg-overlay-title-color: var(--eg-text);
+  --eg-overlay-desc-color: var(--eg-muted-text);
+  --eg-overlay-error-desc-size: var(--eg-overlay-desc-size); /* was a literal 0.8rem — 0.2px off the empty state's 0.8125rem at a 16px root, which nobody picks on purpose. Kept as its own name so the error panel stays independently sizeable; see design-theming-tokens.md §5.2 */
+  --eg-drag-handle-color: var(--eg-muted-text); /* the grip in the row prefix */
+  --eg-drag-ghost-bg: var(--eg-row-bg); /* the preview that follows the pointer */
+  --eg-drag-ghost-border: var(--eg-primary);
+  --eg-drag-ghost-text: var(--eg-cell-text);
+  --eg-drag-ghost-shadow: var(--eg-shadow-float);
+  --eg-drag-indicator-color: var(--eg-primary); /* the 2px drop line */
+  --eg-band-bg: var(--eg-header-bg); /* a group band row — its own token, so a two-tone header is possible */
+  --eg-band-text: var(--eg-header-text);
+  --eg-band-border: var(--eg-header-border);
+  --eg-band-toggle-hover-bg: var(--eg-hover-bg); /* the collapse chevron under the pointer */
+  --eg-band-collapsed-color: var(--eg-primary); /* the one state a reader must spot without reading the chevron */
+  --eg-group-panel-bg: var(--eg-toolbar-bg);
+  --eg-group-panel-border: var(--eg-border-color);
+  --eg-group-panel-text: var(--eg-text);
+  --eg-group-panel-label-color: var(--eg-muted-text); /* the "Group by" caption and the empty hint */
+  --eg-group-panel-chip-bg: var(--eg-group-band-2); /* see above — this is the one worth overriding first */
+  --eg-group-panel-chip-border: var(--eg-border);
+  --eg-group-panel-chip-hover-bg: var(--eg-group-hover-bg); /* the remove × under the pointer — was the body's heading-hover tint */
+  --eg-row-detail-border: var(--eg-row-border); /* the panel's top edge (--eg-row-detail-bg was declared in step 1) */
+  --eg-pagination-select-padding: var(--eg-pagination-btn-padding); /* the rows-per-page select matches the buttons beside it */
+  --eg-row-detail-bg: var(--eg-row-bg); /* the expanded panel's surface — follows the row by default, so the panel reads as part of the row it belongs to */
+  --eg-row-number-color: var(--eg-muted-text); /* the ordinal's text colour — the strip is chrome, not data */
+}
+
 
 /* ─────────────────────────────────────────────────────────────
     DARK THEME
@@ -1364,4 +1452,50 @@
      outward ring is clipped on the first and last row. */
   outline: 2px solid var(--eg-primary);
   outline-offset: -2px;
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   RIGHT-TO-LEFT
+   --eg-dir is 1 in LTR and -1 in RTL. Inline styles can't react to the
+   writing direction, so the pinned-column divider shadow multiplies its
+   offset by this variable. :dir() sees the computed direction (an ancestor's
+   dir attribute or CSS `direction`); browsers without it fall back to the
+   attribute.
+ ───────────────────────────────────────────────────────────────── */
+.yg-grid {
+  --eg-dir: 1;
+}
+@supports selector(:dir(rtl)) {
+  .yg-grid:dir(rtl) {
+    --eg-dir: -1;
+  }
+}
+@supports not selector(:dir(rtl)) {
+  [dir='rtl'] .yg-grid {
+    --eg-dir: -1;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   TOUCH
+   `manipulation` turns off the browser's double-tap-to-zoom on the grid body,
+   so a double-tap reaches the cell (it starts an edit) instead of being used
+   as a zoom gesture and delaying the first tap. Panning and pinch-zoom still
+   work.
+
+   iOS Safari zooms the whole page when an input with a font size under 16px
+   takes focus. Editors, the filter popover and the page-size select are 14px
+   on a mouse, so on touch screens they are raised to 16px. !important is
+   needed because editors set their size inline.
+ ───────────────────────────────────────────────────────────────── */
+.yg-body {
+  touch-action: manipulation;
+}
+@media (pointer: coarse) {
+  .yg-grid input:not([type='checkbox']):not([type='radio']),
+  .yg-grid select,
+  .yg-filter-popover input:not([type='checkbox']):not([type='radio']),
+  .yg-filter-popover select {
+    font-size: 16px !important;
+  }
 }

@@ -5,6 +5,8 @@ import { useState } from 'react'
 const PACKAGES = [
   { key: 'react', label: 'React', pkg: '@elitegrid/react' },
   { key: 'vue', label: 'Vue', pkg: '@elitegrid/vue' },
+  { key: 'svelte', label: 'Svelte', pkg: '@elitegrid/svelte' },
+  { key: 'angular', label: 'Angular', pkg: '@elitegrid/angular' },
   { key: 'vanilla', label: 'JS', pkg: '@elitegrid/vanilla' },
 ] as const
 
@@ -70,7 +72,7 @@ export default function InstallCommand() {
 
   return (
     <div className="w-full max-w-[440px] mx-auto">
-      <div className="flex justify-center gap-1.5 mb-3">
+      <div className="flex flex-wrap justify-center gap-1.5 mb-3">
         {PACKAGES.map(p => (
           <button
             key={p.key}

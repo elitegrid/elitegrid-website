@@ -11,7 +11,7 @@ export default function JsonLd() {
             operatingSystem: 'Web',
             url: 'https://elitegrid.dev',
             description:
-              'EliteGrid is a high-performance TypeScript data grid and table library. Row grouping with aggregation, column virtualization, cell editors, clipboard copy, detail rows and localization — with a grouped config API, React, Vue and vanilla JS adapters, full WCAG 2.1 AA accessibility, and zero dependencies.',
+              'EliteGrid is a high-performance TypeScript data grid and table library. Row grouping with aggregation, column virtualization, cell editors, clipboard copy, detail rows and localization — with a grouped config API, React, Vue, Svelte, Angular and vanilla JS adapters, full WCAG 2.1 AA accessibility, and zero dependencies.',
             offers: {
               '@type': 'Offer',
               price: '0',
@@ -26,15 +26,19 @@ export default function JsonLd() {
                 'https://github.com/elitegrid',
                 'https://x.com/elitegridhq',
                 'https://npmjs.com/package/@elitegrid/react',
+                'https://npmjs.com/package/@elitegrid/vue',
+                'https://npmjs.com/package/@elitegrid/svelte',
+                'https://npmjs.com/package/@elitegrid/angular',
+                'https://npmjs.com/package/@elitegrid/vanilla',
               ],
             },
             keywords:
-              'typescript data grid, react data grid, vue data grid, grid library, data grid library, react grid library, vue grid library, typescript grid library, elitegrid, elite grid, accessible data grid',
-            softwareVersion: '0.2.0',
-            releaseNotes: 'React, Vue, and vanilla JS adapters live on npm. 0.2.0 adds modular registration — features arrive as modules you import, so a grid only ships what it registers — plus row grouping with aggregation, column virtualization, cell editors, the set filter, detail rows, clipboard copy, saved state and localization.',
+              'typescript data grid, react data grid, vue data grid, svelte data grid, angular data grid, grid library, data grid library, react grid library, vue grid library, typescript grid library, elitegrid, elite grid, accessible data grid',
+            softwareVersion: '0.3.0',
+            releaseNotes: 'React, Vue, Svelte, Angular and vanilla JS adapters live on npm. 0.3.0 adds the Svelte 5 and Angular adapters, at parity with React and verified by the same shared test suite. 0.2.0 added modular registration — features arrive as modules you import, so a grid only ships what it registers — plus row grouping with aggregation, column virtualization, cell editors, the set filter, detail rows, clipboard copy, saved state and localization.',
             featureList: [
               'Grouped namespaced config API',
-              'React, Vue, and vanilla JS adapters',
+              'React, Vue, Svelte, Angular and vanilla JS adapters',
               'Full WCAG 2.1 AA accessibility',
               'Zero runtime dependencies',
               'Microkernel plugin architecture with modular registration',

@@ -3,7 +3,6 @@ import Link from 'next/link'
 import GridDemo from '@/components/GridDemo'
 import Nav from '@/components/landing/Nav'
 import Reveal from '@/components/landing/Reveal'
-import AnimatedStat from '@/components/landing/AnimatedStat'
 import InstallCommand, { InstallButton } from '@/components/landing/InstallCommand'
 import { DEMOS } from '@/lib/demos/meta'
 import FeatureClusters from '@/components/landing/FeatureClusters'
@@ -11,7 +10,7 @@ import { FAQ } from '@/lib/faq'
 
 export const metadata: Metadata = {
   title: 'EliteGrid — High-Performance TypeScript Data Grid & Table Library',
-  description: 'EliteGrid is a high-performance TypeScript data grid and table library. Row grouping, column virtualization, cell editors, clipboard, detail rows and i18n — with a grouped config API, React, Vue & vanilla adapters, full WCAG 2.1 AA accessibility, and zero dependencies.',
+  description: 'EliteGrid is a high-performance TypeScript data grid and table library. Row grouping, column virtualization, cell editors, clipboard, detail rows and i18n — with a grouped config API, React, Vue, Svelte, Angular & vanilla adapters, full WCAG 2.1 AA accessibility, and zero dependencies.',
   keywords: [
     'grid library',
     'data grid library',
@@ -21,6 +20,8 @@ export const metadata: Metadata = {
     'typescript data grid',
     'react data grid',
     'vue data grid',
+    'svelte data grid',
+    'angular data grid',
     'javascript data grid',
     'accessible data grid',
     'data table react',
@@ -38,7 +39,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'EliteGrid — High-Performance TypeScript Data Grid & Table Library',
-    description: 'EliteGrid is a high-performance TypeScript data grid and table library. Row grouping, column virtualization, cell editors, clipboard, detail rows and i18n — with a grouped config API, React, Vue & vanilla adapters, full WCAG 2.1 AA accessibility, and zero dependencies.',
+    description: 'EliteGrid is a high-performance TypeScript data grid and table library. Row grouping, column virtualization, cell editors, clipboard, detail rows and i18n — with a grouped config API, React, Vue, Svelte, Angular & vanilla adapters, full WCAG 2.1 AA accessibility, and zero dependencies.',
     url: 'https://elitegrid.dev',
     siteName: 'EliteGrid',
     type: 'website',
@@ -47,7 +48,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'EliteGrid — High-Performance TypeScript Data Grid & Table Library',
-    description: 'EliteGrid is a high-performance TypeScript data grid and table library. Row grouping, column virtualization, cell editors and i18n. Grouped config API, React, Vue & vanilla adapters, full WCAG 2.1 AA accessibility.',
+    description: 'EliteGrid is a high-performance TypeScript data grid and table library. Row grouping, column virtualization, cell editors and i18n. Grouped config API, React, Vue, Svelte, Angular & vanilla adapters, full WCAG 2.1 AA accessibility.',
     site: '@elitegridhq',
     creator: '@elitegridhq',
   },
@@ -127,7 +128,7 @@ const devFeatures = [
   },
   {
     num: '04',
-    title: 'React, Vue & Vanilla',
+    title: 'Five Adapters, One Engine',
     icon: (
       <svg width="17" height="17" viewBox="0 0 18 18" fill="none">
         <circle cx="9" cy="9" r="7" stroke="currentColor" strokeWidth="1.5" />
@@ -136,9 +137,9 @@ const devFeatures = [
     ),
     desc: (
       <>
-        Three first-class adapters with ergonomic hooks — <span className={icV}>useGrid()</span>,{' '}
-        <span className={icV}>useSelectionState()</span>, <span className={icV}>usePaginationState()</span> — and one
-        shared spec suite that runs against all three, so a behaviour that works in React works in Vue.
+        React, Vue, Svelte, Angular and vanilla JS — each in its own idiom: React hooks like{' '}
+        <span className={icV}>useSelectionState()</span>, Vue composables, Svelte 5 runes, Angular signals. One shared
+        spec suite runs against all five, so a behaviour that works in React works in every adapter.
       </>
     ),
   },
@@ -151,7 +152,7 @@ const devFeatures = [
         <path d="M6.5 7h5M6.5 10h3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
       </svg>
     ),
-    desc: 'Three 22-chapter manuals, one per adapter, written so a junior developer can integrate from docs alone — no AI assist, no Stack Overflow, no tribal knowledge. Documentation as a first-class feature.',
+    desc: '22 chapters with every example in React, Vue, Svelte, Angular and vanilla JS, written so a junior developer can integrate from docs alone — no AI assist, no Stack Overflow, no tribal knowledge. Documentation as a first-class feature.',
   },
   {
     num: '06',
@@ -166,14 +167,16 @@ const devFeatures = [
 ]
 
 
-// The rail reads as npm releases, not internal milestones: 0.1.0, 0.1.1 and
-// 0.2.0 are out, 0.3 is the next one. Everything in `landingIn020` shipped
-// with 0.2.0 on 2026-10-12.
+// The rail reads as npm releases, not internal milestones: 0.1.0 through
+// 0.3.0 are out. The features in `landingOnNpm` shipped with 0.2.0 on
+// 2026-10-12; 0.3.0 (2026-12-20) added the Svelte and Angular adapters.
+// The latest release is `active` so the eye lands on it. No version after
+// 0.3.0 is named here until one is actually planned.
 const releases = [
   { version: '0.1.0', state: 'on npm', summary: 'Core engine, React, Vue and vanilla adapters', kind: 'done' },
   { version: '0.1.1', state: 'on npm', summary: 'Parity fixes across the three adapters', kind: 'done' },
   { version: '0.2.0', state: 'on npm', summary: 'Modular registration plus 32 features', kind: 'done' },
-  { version: '0.3', state: 'next', summary: 'Angular and Svelte adapters', kind: 'active' },
+  { version: '0.3.0', state: 'on npm', summary: 'Svelte and Angular adapters', kind: 'active' },
   { version: 'later', state: 'backlog', summary: 'Tree data, opt-in XLSX export', kind: 'planned' },
 ] as const
 
@@ -198,7 +201,8 @@ const railStyle = {
   },
 } as const
 
-const landingIn020 = [
+const landingOnNpm = [
+  'React, Vue, Svelte 5, Angular 18+ and vanilla JS adapters',
   'Modular core — 16 plugins, eight mandatory',
   'Cell and header renderers, five cell editors',
   'Column virtualization and auto-size',
@@ -209,19 +213,20 @@ const landingIn020 = [
   'Infinite scroll, batch transactions, saved state, i18n',
 ]
 
-const nextUp = [
+const nextUp: { label: string; when: string; title: string; desc: string; code?: string; accent: boolean }[] = [
   {
     label: 'Just shipped',
-    when: 'October 2026',
-    title: '0.2.0 — modules, and everything on the left',
-    desc: 'Features arrive as modules you import, so a grid only ships what it registers. That is a breaking change from 0.1.x, and the upgrade is one line.',
+    when: 'December 2026',
+    title: '0.3.0 — Svelte and Angular adapters',
+    desc: 'Two more first-class adapters on the same engine: a native Svelte 5 port built on runes, and standalone OnPush Angular components that render through signals, with or without zone.js. Same options, same GridAPI, same shared parity suite. Svelte needs 5.57 or later, Angular 18 or later.',
     accent: true,
   },
   {
-    label: 'Shipping next',
-    when: '0.3',
-    title: 'Angular and Svelte adapters',
-    desc: 'Two more first-class adapters on the same engine — same config API, same shared parity suite, no architecture change needed.',
+    label: 'Before that',
+    when: 'October 2026',
+    title: '0.2.0 — modules, and everything on the left',
+    desc: 'Features arrive as modules you import, so a grid only ships what it registers. That is a breaking change from 0.1.x, and the upgrade is one line:',
+    code: 'modules: [AllModules]',
     accent: false,
   },
 ]
@@ -287,7 +292,7 @@ export default function Home() {
             </h1>
 
             <p className="text-[clamp(15px,1.7vw,18px)] text-[#525252] dark:text-[#7a8399] max-w-[620px] mx-auto leading-[1.68] mb-8">
-              Row grouping, column virtualization, cell editors and 29 more features — behind a config API that reads like English, in React, Vue and plain JavaScript.
+              Row grouping, column virtualization, cell editors and 29 more features — behind a config API that reads like English, in React, Vue, Svelte, Angular and plain JavaScript.
             </p>
 
             <div className="flex gap-3 flex-wrap justify-center">
@@ -305,12 +310,7 @@ export default function Home() {
                 left column's width. */}
             <div className="flex flex-wrap justify-center items-center gap-x-6 gap-y-3 mt-9 text-[13px] text-[#525252] dark:text-[#7a8399]">
               <span className="inline-flex items-center gap-1.5">
-                <AnimatedStat target={4973} className="font-heading font-extrabold text-[17px] leading-none tracking-[-0.02em] text-[#18181b] dark:text-[#edf0fa]" />
-                passing tests
-              </span>
-              <span className="w-px h-3.5 bg-black/[0.14] dark:bg-white/[0.14]" />
-              <span className="inline-flex items-center gap-1.5">
-                <span className="font-heading font-extrabold text-[17px] leading-none tracking-[-0.02em] text-[#18181b] dark:text-[#edf0fa]">77 kB</span>
+                <span className="font-heading font-extrabold text-[17px] leading-none tracking-[-0.02em] text-[#18181b] dark:text-[#edf0fa]">96 kB</span>
                 every module, gzipped
               </span>
               <span className="w-px h-3.5 bg-black/[0.14] dark:bg-white/[0.14]" />
@@ -327,7 +327,11 @@ export default function Home() {
               <span className="w-[3px] h-[3px] rounded-full bg-current opacity-50" />
               <span>Vue 3</span>
               <span className="w-[3px] h-[3px] rounded-full bg-current opacity-50" />
-              <span>No framework</span>
+              <span>Svelte 5</span>
+              <span className="w-[3px] h-[3px] rounded-full bg-current opacity-50" />
+              <span>Angular 18+</span>
+              <span className="w-[3px] h-[3px] rounded-full bg-current opacity-50" />
+              <span>Vanilla JS</span>
               <span className="w-[3px] h-[3px] rounded-full bg-current opacity-50" />
               <span>WCAG 2.1 AA</span>
             </div>
@@ -552,17 +556,17 @@ export default function Home() {
             <div>
               <span className={badgeLabel}>Roadmap</span>
               <h2 className="font-heading font-extrabold text-[clamp(28px,4vw,52px)] tracking-[-0.03em] leading-[1.05]">
-                Three releases out.<br />The big one just landed.
+                Four releases out.<br />Five adapters on npm.
               </h2>
             </div>
             <p className="text-[16px] text-[#525252] dark:text-[#7a8399] max-w-[320px] leading-[1.7]">
-              What is on npm, what lands next, and what follows it. No hype — the honest state of the project.
+              What is on npm, and what is in the backlog. No hype — the honest state of the project.
             </p>
           </div>
         </Reveal>
-        {/* The rail. Green up to what is published, purple from the release
-            in flight onwards, so the eye lands on 0.3 rather than on a wall
-            of identical cards. */}
+        {/* The rail. Green up to what is published, purple on the latest
+            release, so the eye lands on 0.3.0 rather than on a wall of
+            identical cards, then fading purple into the backlog. */}
         <Reveal>
           <ol className="relative grid grid-cols-2 min-[900px]:grid-cols-5 gap-x-4 gap-y-8 list-none p-0 mb-12">
             <span
@@ -600,10 +604,10 @@ export default function Home() {
         <div className="grid grid-cols-1 min-[900px]:grid-cols-[0.95fr_1.25fr] gap-6">
           <Reveal className="h-full">
             <section className={`${cardBase} rounded-[16px] p-6 h-full`}>
-              <h3 className="font-heading font-bold text-[16px] mb-1">Shipped in 0.2.0, on npm now</h3>
-              <p className="font-code text-[11.5px] text-[#16a34a] mb-4">32 features · 4,973 passing tests</p>
+              <h3 className="font-heading font-bold text-[16px] mb-1">On npm now, in 0.3.0</h3>
+              <p className="font-code text-[11.5px] text-[#16a34a] mb-4">32 features · 5 adapters</p>
               <ul className="flex flex-col gap-2.5 list-none p-0 m-0">
-                {landingIn020.map(item => (
+                {landingOnNpm.map(item => (
                   <li key={item} className="flex items-start gap-2.5 text-[13.5px] leading-[1.5] text-[#525252] dark:text-[#7a8399]">
                     <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden className="mt-[3px] shrink-0">
                       <circle cx="7" cy="7" r="6.2" stroke="#16a34a" strokeWidth="1.2" />
@@ -637,10 +641,10 @@ export default function Home() {
                   <h3 className="font-heading font-bold text-[19px] tracking-[-0.015em] mb-2">{item.title}</h3>
                   <p className="text-[14.5px] text-[#525252] dark:text-[#7a8399] leading-[1.65]">
                     {item.desc}
-                    {item.accent && (
+                    {item.code && (
                       <>
                         {' '}
-                        <span className={icV}>modules: [AllModules]</span>.
+                        <span className={icV}>{item.code}</span>.
                       </>
                     )}
                   </p>
@@ -783,7 +787,7 @@ export default function Home() {
               Stop waiting.<br />Start building.
             </h2>
             <p className="text-[#7a8399] text-[17px] leading-[1.7] mb-12">
-              All three adapters are live on npm — React, Vue, and vanilla JS. Free to use, zero dependencies.
+              All five adapters are live on npm — React, Vue, Svelte, Angular and vanilla JS. Free to use, zero dependencies.
             </p>
             <InstallCommand />
             <Link

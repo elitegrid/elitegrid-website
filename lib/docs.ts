@@ -1,25 +1,17 @@
-import rawManuals from './docs-content.json'
-import type { DocPage, Manual, TocItem } from './docs-types'
+import raw from './docs-content.json'
+import type { DocPage, DocsContent, Framework, TocItem } from './docs-types'
 
-export type { DocPage, Manual, TocItem }
+export type { DocPage, Framework, TocItem }
 
-export const manuals = rawManuals as Manual[]
+// One page per topic for every framework; see scripts/generate-docs.mjs.
+const docs = raw as DocsContent
 
-/** Lightweight list of frameworks for tabs / static params. */
-export const frameworks = manuals.map((m) => ({
-  framework: m.framework,
-  label: m.label,
-}))
+export const frameworks: Framework[] = docs.frameworks
+export const overview: DocPage = docs.overview
+export const chapters: DocPage[] = docs.chapters
 
-export function getManual(framework: string): Manual | undefined {
-  return manuals.find((m) => m.framework === framework)
-}
-
-export function getChapter(
-  framework: string,
-  slug: string
-): DocPage | undefined {
-  return getManual(framework)?.chapters.find((c) => c.slug === slug)
+export function getChapter(slug: string): DocPage | undefined {
+  return chapters.find((c) => c.slug === slug)
 }
 
 /**
@@ -31,17 +23,13 @@ export function getChapter(
  * somewhere other than where its file number put it, and footer links that
  * disagree with the sidebar are worse than either order on its own.
  */
-export function getChapterNeighbors(
-  framework: string,
-  slug: string
-): { prev: DocPage | null; next: DocPage | null } {
-  const manual = getManual(framework)
-  const chapters = manual ? getGroupedChapters(manual).flatMap((g) => g.chapters) : []
-  const i = chapters.findIndex((c) => c.slug === slug)
+export function getChapterNeighbors(slug: string): { prev: DocPage | null; next: DocPage | null } {
+  const ordered = getGroupedChapters().flatMap((g) => g.chapters)
+  const i = ordered.findIndex((c) => c.slug === slug)
   if (i === -1) return { prev: null, next: null }
   return {
-    prev: i > 0 ? chapters[i - 1] : null,
-    next: i < chapters.length - 1 ? chapters[i + 1] : null,
+    prev: i > 0 ? ordered[i - 1] : null,
+    next: i < ordered.length - 1 ? ordered[i + 1] : null,
   }
 }
 
@@ -78,9 +66,9 @@ export const CHAPTER_GROUPS: { label: string; slugs: string[] }[] = [
   { label: 'Reference', slugs: ['full-example', 'glossary'] },
 ]
 
-/** Groups a manual's chapters for the sidebar, in `CHAPTER_GROUPS` order. */
-export function getGroupedChapters(manual: Manual) {
-  const bySlug = new Map(manual.chapters.map((c) => [c.slug, c]))
+/** Groups the chapters for the sidebar, in `CHAPTER_GROUPS` order. */
+export function getGroupedChapters() {
+  const bySlug = new Map(chapters.map((c) => [c.slug, c]))
   const used = new Set<string>()
   const groups = CHAPTER_GROUPS.map((g) => ({
     label: g.label,
@@ -92,7 +80,7 @@ export function getGroupedChapters(manual: Manual) {
       .filter((c): c is DocPage => Boolean(c)),
   })).filter((g) => g.chapters.length > 0)
 
-  const rest = manual.chapters.filter((c) => !used.has(c.slug))
+  const rest = chapters.filter((c) => !used.has(c.slug))
   if (rest.length > 0) groups.push({ label: 'More', chapters: rest })
   return groups
 }

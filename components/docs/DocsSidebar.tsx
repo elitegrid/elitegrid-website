@@ -15,48 +15,19 @@ interface NavGroup {
   chapters: NavChapter[]
 }
 
-interface FrameworkTab {
-  framework: string
-  label: string
-}
-
 function SidebarBody({
-  framework,
-  frameworks,
   groups,
   pathname,
 }: {
-  framework: string
-  frameworks: FrameworkTab[]
   groups: NavGroup[]
   pathname: string | null
 }) {
-  const base = `/docs/${framework}`
+  const base = '/docs'
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
   const isActive = (href: string) => pathname === href
 
   return (
     <>
-      <div className="px-4 pb-4 flex gap-2">
-        {frameworks.map((f) => {
-          const active = f.framework === framework
-          return (
-            <Link
-              key={f.framework}
-              href={`/docs/${f.framework}`}
-              className={[
-                'flex-1 text-center font-code text-[12px] font-semibold px-2 py-2 rounded-md border transition-all',
-                active
-                  ? 'bg-[#5b21b6] dark:bg-[#7c3aed] text-white border-transparent'
-                  : 'border-black/[0.08] dark:border-white/[0.07] text-[#525252] dark:text-[#7a8399] hover:text-[#18181b] dark:hover:text-[#edf0fa] hover:border-[rgba(91,33,182,0.25)]',
-              ].join(' ')}
-            >
-              {f.label}
-            </Link>
-          )
-        })}
-      </div>
-
       <Link
         href={base}
         className={[
@@ -116,27 +87,19 @@ function SidebarBody({
 }
 
 /**
- * Left documentation rail: version chip, framework switcher, grouped
- * chapter list. Renders from data baked into lib/docs-content.json (passed
- * in by the server layout) — it never reads markdown at runtime.
+ * Left documentation rail: the grouped chapter list. The framework choice
+ * lives on the code blocks themselves. Renders from data baked into
+ * lib/docs-content.json (passed in by the server layout) — it never reads markdown at runtime.
  * Desktop: fixed sticky column. Mobile: collapses into a <details> dropdown.
  */
-export default function DocsSidebar({
-  framework,
-  frameworks,
-  groups,
-}: {
-  framework: string
-  frameworks: FrameworkTab[]
-  groups: NavGroup[]
-}) {
+export default function DocsSidebar({ groups }: { groups: NavGroup[] }) {
   const pathname = usePathname()
 
   return (
     <>
       {/* Desktop rail */}
       <div className="hidden md:block h-full overflow-y-auto pt-6 pb-12 [scrollbar-width:thin]">
-        <SidebarBody framework={framework} frameworks={frameworks} groups={groups} pathname={pathname} />
+        <SidebarBody groups={groups} pathname={pathname} />
       </div>
 
       {/* Mobile dropdown */}
@@ -146,7 +109,7 @@ export default function DocsSidebar({
           <span className="text-[#a3a3a3] dark:text-[#374151] text-[9px]">▾</span>
         </summary>
         <div className="pb-3">
-          <SidebarBody framework={framework} frameworks={frameworks} groups={groups} pathname={pathname} />
+          <SidebarBody groups={groups} pathname={pathname} />
         </div>
       </details>
     </>

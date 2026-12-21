@@ -51,6 +51,82 @@ body {
   margin-top: 0;
 }
 
+/* Framework sections ------------------------------------------------------- */
+/* Every docs page holds each framework's version of what differs; the choice
+   on <html data-fw> (React when unset) decides which one shows. See
+   scripts/generate-docs.mjs and components/docs/DocsFramework.tsx. */
+[data-fw-only] {
+  display: none;
+}
+html:not([data-fw]) [data-fw-only="react"],
+html[data-fw="react"] [data-fw-only="react"],
+html[data-fw="vue"] [data-fw-only="vue"],
+html[data-fw="svelte"] [data-fw-only="svelte"],
+html[data-fw="angular"] [data-fw-only="angular"],
+html[data-fw="vanilla"] [data-fw-only="vanilla"] {
+  display: revert;
+}
+
+.fw-group {
+  margin: 1.25em 0;
+}
+/* The framework tabs sit in a code block's toolbar (DocsProse moves them
+   there), so they are styled for the dark code chrome in both themes. */
+.fw-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  min-width: 0;
+}
+.fw-tab {
+  font-family: var(--font-code), 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  color: rgba(255, 255, 255, 0.45);
+  background: transparent;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+}
+.fw-tab:hover {
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.06);
+}
+.fw-tab:focus-visible {
+  outline: 2px solid #a855f7;
+  outline-offset: 1px;
+}
+html:not([data-fw]) [data-fw-tab="react"],
+html[data-fw="react"] [data-fw-tab="react"],
+html[data-fw="vue"] [data-fw-tab="vue"],
+html[data-fw="svelte"] [data-fw-tab="svelte"],
+html[data-fw="angular"] [data-fw-tab="angular"],
+html[data-fw="vanilla"] [data-fw-tab="vanilla"] {
+  color: #fff;
+  background: rgba(124, 58, 237, 0.55);
+  border-color: rgba(168, 85, 247, 0.5);
+}
+/* Before DocsProse runs, the row still sits above its <pre>: dress it as the
+   code block's header so the hand-off does not flash light-on-light. */
+.fw-s > .fw-tabs {
+  margin-top: 1.75rem;
+  padding: 10px 16px;
+  background: #131316;
+  border-radius: 12px 12px 0 0;
+}
+.docs-cb-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  flex: none;
+}
+.docs-cb-toolbar {
+  gap: 12px;
+}
+
 /* Headings ----------------------------------------------------------------- */
 .docs-prose h2,
 .docs-prose h3,
@@ -356,6 +432,13 @@ body {
 }
 .dark .docs-prose hr {
   border-top-color: rgba(255, 255, 255, 0.07);
+}
+
+/* A `---` right before a heading would draw a second rule above the h2's own
+   top border. The heading's border is the divider. */
+.docs-prose hr:has(+ h2),
+.docs-prose hr:has(+ .fw-group > .fw-s > h2:first-child) {
+  display: none;
 }
 
 .docs-prose img {

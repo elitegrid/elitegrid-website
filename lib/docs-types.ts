@@ -2,6 +2,8 @@ export interface TocItem {
   depth: 2 | 3
   text: string
   id: string
+  /** Set when the heading sits inside one framework's section. */
+  fw?: string
 }
 
 export interface DocPage {
@@ -13,9 +15,13 @@ export interface DocPage {
   toc: TocItem[]
 }
 
-export interface Manual {
-  framework: string
+export interface Framework {
+  key: string
   label: string
+}
+
+export interface DocsContent {
+  frameworks: Framework[]
   overview: DocPage
   chapters: DocPage[]
 }

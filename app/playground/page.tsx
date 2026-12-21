@@ -2,16 +2,15 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, useCallback } from 'react'
 import Link from 'next/link'
-import Editor, { loader } from '@monaco-editor/react'
+import Editor from '@monaco-editor/react'
 import {
   buildReactIframeSrcDoc,
   buildVueIframeSrcDoc,
   buildVanillaIframeSrcDoc,
+  buildSvelteIframeSrcDoc,
+  buildAngularIframeSrcDoc,
+  PLAYGROUND_SANDBOX,
 } from '@/lib/playgroundSrcDoc'
-
-// Pre-warm Monaco workers as soon as this module is imported (browser only).
-// Next.js evaluates modules on the server too, so the typeof guard is required.
-if (typeof window !== 'undefined') loader.init().catch(() => {})
 
 // Cache built iframe HTML across navigations — srcDoc is expensive to
 // rebuild and identical for the same origin+framework combination.
@@ -175,7 +174,16 @@ const ELITEGRID_TYPES = `
 `
 
 // ── Types ─────────────────────────────────────────────────────────────────────
-type Framework = 'react' | 'vue' | 'vanilla'
+type Framework = 'react' | 'vue' | 'svelte' | 'angular' | 'vanilla'
+
+// One row per framework drives its tab, live badge, file icon and hint colour.
+const FRAMEWORKS: { key: Framework; label: string; icon: string; rgb: string; badge?: string }[] = [
+  { key: 'react',   label: 'React',   icon: '⚛',  rgb: '97,218,251' },
+  { key: 'vue',     label: 'Vue',     icon: '◆',  rgb: '65,184,131', badge: 'Vue 3 · Live' },
+  { key: 'svelte',  label: 'Svelte',  icon: 'S',  rgb: '255,62,0',   badge: 'Svelte 5 · Live' },
+  { key: 'angular', label: 'Angular', icon: 'A',  rgb: '221,0,49',   badge: 'Angular · Live' },
+  { key: 'vanilla', label: 'Vanilla', icon: 'JS', rgb: '247,223,30', badge: 'Zero deps · Live' },
+]
 type ExampleKey = 'performance' | 'api' | 'editable' | 'export'
 
 interface ExampleDef {
@@ -855,10 +863,469 @@ mount(grid, gridEl)`,
   },
 }
 
+// ── Svelte examples ───────────────────────────────────────────────────────────
+// A whole .svelte file each: the sandbox compiles it with Svelte's own compiler.
+// The grid options are the React examples' options, unchanged — only the
+// component around them differs. The grid fills its parent through
+// appearance.style, as in the Svelte docs.
+const SVELTE_EXAMPLES: Record<ExampleKey, ExampleDef> = {
+  performance: {
+    ...REACT_EXAMPLES.performance,
+    filename: 'Performance.svelte',
+    code: `<script lang="ts">
+  import { useCreateGrid, Grid, AllModules } from '@elitegrid/svelte'
+
+  const DEPTS     = ['Engineering','Design','Marketing','HR','Sales','Finance']
+  const LOCATIONS = ['New York','London','Berlin','Tokyo','Sydney','Toronto']
+  const NAMES     = ['Alice','Bob','Carol','David','Eva','Frank','Grace','Henry',
+                     'Isabel','Jack','Karen','Leo','Mia','Nate','Olivia','Pete']
+
+  const grid = useCreateGrid({
+    modules: [AllModules],
+    columns: [
+      { field: 'id',       header: 'ID',         size: { width: 90 } },
+      { field: 'name',     header: 'Name',       size: { flex: 1, minWidth: 140 },
+        filter: { type: 'text' } },
+      { field: 'dept',     header: 'Department', size: { flex: 1, minWidth: 120 },
+        filter: { type: 'text' } },
+      { field: 'salary',   header: 'Salary',     size: { flex: 1, minWidth: 110 },
+        filter: { type: 'number' },
+        display: { formatter: v => '$' + Number(v).toLocaleString() } },
+      { field: 'location', header: 'Location',   size: { flex: 1, minWidth: 110 },
+        filter: { type: 'text' } },
+      { field: 'status',   header: 'Status',     size: { width: 110 },
+        display: { formatter: v => v ? 'Active' : 'Inactive' } },
+    ],
+    data: Array.from({ length: 10000 }, (_, i) => ({
+      id:       i + 1,
+      name:     NAMES[i % NAMES.length] + ' ' + (Math.floor(i / NAMES.length) + 1),
+      dept:     DEPTS[i % DEPTS.length],
+      salary:   50000 + ((i * 317) % 100000),
+      location: LOCATIONS[i % LOCATIONS.length],
+      status:   i % 7 !== 0,
+    })),
+    sorting:    { enabled: true, multiSort: true },
+    filtering:  { enabled: true },
+    pagination: { enabled: true, pageSize: 100, pageSizeOptions: [50, 100, 200, 500] },
+    selection:  { mode: 'multiple', showCheckboxes: true },
+    appearance: { rowHeight: 36, headerHeight: 44, rowStriping: true,
+                  style: { height: '100%' } },
+  })
+</script>
+
+<Grid {grid} />`,
+  },
+  api: {
+    ...REACT_EXAMPLES.api,
+    filename: 'RealAPI.svelte',
+    code: `<script lang="ts">
+  import { useCreateGrid, Grid, AllModules } from '@elitegrid/svelte'
+
+  const grid = useCreateGrid({
+    modules: [AllModules],
+    columns: [
+      { field: 'id',      header: 'ID',      size: { width: 80 } },
+      { field: 'name',    header: 'Name',    size: { flex: 1, minWidth: 140 },
+        filter: { type: 'text' } },
+      { field: 'email',   header: 'Email',   size: { flex: 2, minWidth: 160 },
+        filter: { type: 'text' } },
+      { field: 'phone',   header: 'Phone',   size: { flex: 1, minWidth: 120 } },
+      { field: 'company', header: 'Company', size: { flex: 1, minWidth: 120 },
+        filter: { type: 'text' } },
+      { field: 'city',    header: 'City',    size: { flex: 1, minWidth: 100 },
+        filter: { type: 'text' } },
+    ],
+    data: [],
+    sorting:    { enabled: true, multiSort: true },
+    filtering:  { enabled: true },
+    pagination: { enabled: true, pageSize: 10 },
+    appearance: { rowHeight: 36, headerHeight: 44, rowStriping: true,
+                  style: { height: '100%' } },
+    events: {
+      onReady: (api) => {
+        fetch('https://jsonplaceholder.typicode.com/users')
+          .then(r => r.json())
+          .then(users => api.setData(users.map((u: any) => ({
+            id:      u.id,
+            name:    u.name,
+            email:   u.email,
+            phone:   u.phone,
+            company: u.company.name,
+            city:    u.address.city,
+          }))))
+      },
+    },
+  })
+</script>
+
+<Grid {grid} />`,
+  },
+  editable: {
+    ...REACT_EXAMPLES.editable,
+    filename: 'Editable.svelte',
+    code: `<script lang="ts">
+  import { useCreateGrid, Grid, AllModules } from '@elitegrid/svelte'
+
+  const grid = useCreateGrid({
+    modules: [AllModules],
+    columns: [
+      { field: 'name',   header: 'Name',       size: { flex: 1, minWidth: 140 },
+        edit: { enabled: true, type: 'text',
+                validator: v => (!v || !String(v).trim()) ? 'Name is required' : null } },
+      { field: 'dept',   header: 'Department', size: { flex: 1 },
+        edit: { enabled: true, type: 'dropdown',
+                options: ['Engineering','Design','Marketing','HR','Finance'] } },
+      { field: 'role',   header: 'Role',       size: { flex: 1 },
+        edit: { enabled: true, type: 'dropdown',
+                options: ['Engineer','Designer','Manager','Lead','Director'] } },
+      { field: 'salary', header: 'Salary',     size: { flex: 1 },
+        display: { formatter: v => '$' + Number(v).toLocaleString() },
+        edit: { enabled: true, type: 'number', min: 0, max: 1000000,
+                parser: raw => Number(raw),
+                validator: v => Number(v) < 30000 ? 'Min salary is $30,000' : null } },
+      { field: 'active', header: 'Active',     size: { width: 80 },
+        display: { formatter: v => v ? 'Yes' : 'No' },
+        edit: { enabled: true, type: 'boolean' } },
+    ],
+    data: Array.from({ length: 20 }, (_, i) => ({
+      id:     i + 1,
+      name:   'Employee ' + (i + 1),
+      dept:   ['Engineering','Design','Marketing','HR'][i % 4],
+      role:   ['Engineer','Designer','Manager','Lead'][i % 4],
+      salary: 70000 + i * 2500,
+      active: i % 3 !== 0,
+    })),
+    editing:    { enabled: true, trigger: 'doubleClick',
+                  confirmOnEnter: true, cancelOnEscape: true, moveOnTab: true },
+    sorting:    { enabled: true },
+    pagination: { enabled: true, pageSize: 20 },
+    appearance: { rowHeight: 40, headerHeight: 44, rowStriping: true,
+                  style: { height: '100%' } },
+    events: {
+      onEditCommit: (rowId, field, value) =>
+        console.log('Saved:', { rowId, field, value }),
+    },
+  })
+</script>
+
+<div class="page">
+  <p>Double-click any cell to edit · Tab moves · Enter saves · Esc cancels</p>
+  <div class="grid"><Grid {grid} /></div>
+</div>
+
+<style>
+  .page { height: 100%; display: flex; flex-direction: column;
+          gap: 8px; padding: 8px; box-sizing: border-box; }
+  p     { margin: 0; font-size: 0.8rem; color: #71717a; font-family: system-ui; }
+  .grid { flex: 1; min-height: 0; }
+</style>`,
+  },
+  export: {
+    ...REACT_EXAMPLES.export,
+    filename: 'Export.svelte',
+    code: `<script lang="ts">
+  import { useCreateGrid, Grid, AllModules, type GridAPI } from '@elitegrid/svelte'
+
+  let api: GridAPI | null = null
+
+  const grid = useCreateGrid({
+    modules: [AllModules],
+    columns: [
+      { field: 'id',     header: 'ID',         size: { width: 80 } },
+      { field: 'name',   header: 'Name',       size: { flex: 1, minWidth: 140 }, filter: { type: 'text' } },
+      { field: 'role',   header: 'Role',       size: { flex: 1 }, filter: { type: 'text' } },
+      { field: 'salary', header: 'Salary',     size: { flex: 1 }, filter: { type: 'number' },
+        display: {
+          formatter:       v => '$' + Number(v).toLocaleString(),
+          exportFormatter: v => String(v),
+        } },
+      { field: 'dept',   header: 'Department', size: { flex: 1 }, filter: { type: 'text' } },
+    ],
+    data: Array.from({ length: 100 }, (_, i) => ({
+      id:     i + 1,
+      name:   'Employee ' + (i + 1),
+      role:   ['Engineer','Designer','PM','QA'][i % 4],
+      salary: 65000 + i * 500,
+      dept:   ['Engineering','Design','Marketing','HR'][i % 4],
+    })),
+    sorting:    { enabled: true },
+    filtering:  { enabled: true },
+    selection:  { mode: 'multiple', showCheckboxes: true },
+    pagination: { enabled: true, pageSize: 25 },
+    appearance: { rowHeight: 36, headerHeight: 44, rowStriping: true,
+                  style: { height: '100%' } },
+    events: { onReady: (a) => { api = a } },
+  })
+</script>
+
+<div class="page">
+  <div class="bar">
+    <button class="primary" onclick={() => api?.exportCSV({ scope: 'all',      filename: 'all-employees' })}>Export All</button>
+    <button onclick={() => api?.exportCSV({ scope: 'filtered', filename: 'filtered-employees' })}>Export Filtered</button>
+    <button onclick={() => api?.exportCSV({ scope: 'selected', filename: 'selected-rows' })}>Export Selected</button>
+  </div>
+  <div class="grid"><Grid {grid} /></div>
+</div>
+
+<style>
+  .page   { height: 100%; display: flex; flex-direction: column;
+            gap: 8px; padding: 8px; box-sizing: border-box; }
+  .bar    { display: flex; gap: 8px; flex-shrink: 0; }
+  button  { padding: 7px 16px; border-radius: 7px; border: none; cursor: pointer;
+            font: 600 0.8rem system-ui; background: rgba(127,127,127,0.12); color: #71717a; }
+  .primary { background: #7c3aed; color: #ffffff; }
+  .grid   { flex: 1; min-height: 0; }
+</style>`,
+  },
+}
+
+// ── Angular examples ──────────────────────────────────────────────────────────
+// A standalone component each, compiled in the browser by Angular's JIT
+// compiler. Same grid options as the React examples; injectCreateGrid() runs
+// as a field initializer, which is its injection context.
+const ANGULAR_EXAMPLES: Record<ExampleKey, ExampleDef> = {
+  performance: {
+    ...REACT_EXAMPLES.performance,
+    filename: 'performance.component.ts',
+    code: `import { Component } from '@angular/core'
+import { Grid, injectCreateGrid, AllModules } from '@elitegrid/angular'
+
+const DEPTS     = ['Engineering','Design','Marketing','HR','Sales','Finance']
+const LOCATIONS = ['New York','London','Berlin','Tokyo','Sydney','Toronto']
+const NAMES     = ['Alice','Bob','Carol','David','Eva','Frank','Grace','Henry',
+                   'Isabel','Jack','Karen','Leo','Mia','Nate','Olivia','Pete']
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [Grid],
+  template: \`<eg-grid [grid]="grid" />\`,
+})
+export class App {
+  readonly grid = injectCreateGrid({
+    modules: [AllModules],
+    columns: [
+      { field: 'id',       header: 'ID',         size: { width: 90 } },
+      { field: 'name',     header: 'Name',       size: { flex: 1, minWidth: 140 },
+        filter: { type: 'text' } },
+      { field: 'dept',     header: 'Department', size: { flex: 1, minWidth: 120 },
+        filter: { type: 'text' } },
+      { field: 'salary',   header: 'Salary',     size: { flex: 1, minWidth: 110 },
+        filter: { type: 'number' },
+        display: { formatter: v => '$' + Number(v).toLocaleString() } },
+      { field: 'location', header: 'Location',   size: { flex: 1, minWidth: 110 },
+        filter: { type: 'text' } },
+      { field: 'status',   header: 'Status',     size: { width: 110 },
+        display: { formatter: v => v ? 'Active' : 'Inactive' } },
+    ],
+    data: Array.from({ length: 10000 }, (_, i) => ({
+      id:       i + 1,
+      name:     NAMES[i % NAMES.length] + ' ' + (Math.floor(i / NAMES.length) + 1),
+      dept:     DEPTS[i % DEPTS.length],
+      salary:   50000 + ((i * 317) % 100000),
+      location: LOCATIONS[i % LOCATIONS.length],
+      status:   i % 7 !== 0,
+    })),
+    sorting:    { enabled: true, multiSort: true },
+    filtering:  { enabled: true },
+    pagination: { enabled: true, pageSize: 100, pageSizeOptions: [50, 100, 200, 500] },
+    selection:  { mode: 'multiple', showCheckboxes: true },
+    appearance: { rowHeight: 36, headerHeight: 44, rowStriping: true,
+                  style: { height: '100%' } },
+  })
+}`,
+  },
+  api: {
+    ...REACT_EXAMPLES.api,
+    filename: 'real-api.component.ts',
+    code: `import { Component } from '@angular/core'
+import { Grid, injectCreateGrid, AllModules } from '@elitegrid/angular'
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [Grid],
+  template: \`<eg-grid [grid]="grid" />\`,
+})
+export class App {
+  readonly grid = injectCreateGrid({
+    modules: [AllModules],
+    columns: [
+      { field: 'id',      header: 'ID',      size: { width: 80 } },
+      { field: 'name',    header: 'Name',    size: { flex: 1, minWidth: 140 },
+        filter: { type: 'text' } },
+      { field: 'email',   header: 'Email',   size: { flex: 2, minWidth: 160 },
+        filter: { type: 'text' } },
+      { field: 'phone',   header: 'Phone',   size: { flex: 1, minWidth: 120 } },
+      { field: 'company', header: 'Company', size: { flex: 1, minWidth: 120 },
+        filter: { type: 'text' } },
+      { field: 'city',    header: 'City',    size: { flex: 1, minWidth: 100 },
+        filter: { type: 'text' } },
+    ],
+    data: [],
+    sorting:    { enabled: true, multiSort: true },
+    filtering:  { enabled: true },
+    pagination: { enabled: true, pageSize: 10 },
+    appearance: { rowHeight: 36, headerHeight: 44, rowStriping: true,
+                  style: { height: '100%' } },
+    events: {
+      onReady: (api) => {
+        fetch('https://jsonplaceholder.typicode.com/users')
+          .then(r => r.json())
+          .then(users => api.setData(users.map((u: any) => ({
+            id:      u.id,
+            name:    u.name,
+            email:   u.email,
+            phone:   u.phone,
+            company: u.company.name,
+            city:    u.address.city,
+          }))))
+      },
+    },
+  })
+}`,
+  },
+  editable: {
+    ...REACT_EXAMPLES.editable,
+    filename: 'editable.component.ts',
+    code: `import { Component } from '@angular/core'
+import { Grid, injectCreateGrid, AllModules } from '@elitegrid/angular'
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [Grid],
+  template: \`
+    <div class="page">
+      <p>Double-click any cell to edit · Tab moves · Enter saves · Esc cancels</p>
+      <div class="grid"><eg-grid [grid]="grid" /></div>
+    </div>
+  \`,
+  styles: [\`
+    .page { height: 100%; display: flex; flex-direction: column;
+            gap: 8px; padding: 8px; box-sizing: border-box; }
+    p     { margin: 0; font-size: 0.8rem; color: #71717a; font-family: system-ui; }
+    .grid { flex: 1; min-height: 0; }
+  \`],
+})
+export class App {
+  readonly grid = injectCreateGrid({
+    modules: [AllModules],
+    columns: [
+      { field: 'name',   header: 'Name',       size: { flex: 1, minWidth: 140 },
+        edit: { enabled: true, type: 'text',
+                validator: v => (!v || !String(v).trim()) ? 'Name is required' : null } },
+      { field: 'dept',   header: 'Department', size: { flex: 1 },
+        edit: { enabled: true, type: 'dropdown',
+                options: ['Engineering','Design','Marketing','HR','Finance'] } },
+      { field: 'role',   header: 'Role',       size: { flex: 1 },
+        edit: { enabled: true, type: 'dropdown',
+                options: ['Engineer','Designer','Manager','Lead','Director'] } },
+      { field: 'salary', header: 'Salary',     size: { flex: 1 },
+        display: { formatter: v => '$' + Number(v).toLocaleString() },
+        edit: { enabled: true, type: 'number', min: 0, max: 1000000,
+                parser: raw => Number(raw),
+                validator: v => Number(v) < 30000 ? 'Min salary is $30,000' : null } },
+      { field: 'active', header: 'Active',     size: { width: 80 },
+        display: { formatter: v => v ? 'Yes' : 'No' },
+        edit: { enabled: true, type: 'boolean' } },
+    ],
+    data: Array.from({ length: 20 }, (_, i) => ({
+      id:     i + 1,
+      name:   'Employee ' + (i + 1),
+      dept:   ['Engineering','Design','Marketing','HR'][i % 4],
+      role:   ['Engineer','Designer','Manager','Lead'][i % 4],
+      salary: 70000 + i * 2500,
+      active: i % 3 !== 0,
+    })),
+    editing:    { enabled: true, trigger: 'doubleClick',
+                  confirmOnEnter: true, cancelOnEscape: true, moveOnTab: true },
+    sorting:    { enabled: true },
+    pagination: { enabled: true, pageSize: 20 },
+    appearance: { rowHeight: 40, headerHeight: 44, rowStriping: true,
+                  style: { height: '100%' } },
+    events: {
+      onEditCommit: (rowId, field, value) =>
+        console.log('Saved:', { rowId, field, value }),
+    },
+  })
+}`,
+  },
+  export: {
+    ...REACT_EXAMPLES.export,
+    filename: 'export.component.ts',
+    code: `import { Component } from '@angular/core'
+import { Grid, injectCreateGrid, AllModules, type GridAPI } from '@elitegrid/angular'
+
+type Scope = 'all' | 'filtered' | 'selected'
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [Grid],
+  template: \`
+    <div class="page">
+      <div class="bar">
+        <button class="primary" (click)="exportCsv('all', 'all-employees')">Export All</button>
+        <button (click)="exportCsv('filtered', 'filtered-employees')">Export Filtered</button>
+        <button (click)="exportCsv('selected', 'selected-rows')">Export Selected</button>
+      </div>
+      <div class="grid"><eg-grid [grid]="grid" /></div>
+    </div>
+  \`,
+  styles: [\`
+    .page   { height: 100%; display: flex; flex-direction: column;
+              gap: 8px; padding: 8px; box-sizing: border-box; }
+    .bar    { display: flex; gap: 8px; flex-shrink: 0; }
+    button  { padding: 7px 16px; border-radius: 7px; border: none; cursor: pointer;
+              font: 600 0.8rem system-ui; background: rgba(127,127,127,0.12); color: #71717a; }
+    .primary { background: #7c3aed; color: #ffffff; }
+    .grid   { flex: 1; min-height: 0; }
+  \`],
+})
+export class App {
+  private api: GridAPI | null = null
+
+  readonly grid = injectCreateGrid({
+    modules: [AllModules],
+    columns: [
+      { field: 'id',     header: 'ID',         size: { width: 80 } },
+      { field: 'name',   header: 'Name',       size: { flex: 1, minWidth: 140 }, filter: { type: 'text' } },
+      { field: 'role',   header: 'Role',       size: { flex: 1 }, filter: { type: 'text' } },
+      { field: 'salary', header: 'Salary',     size: { flex: 1 }, filter: { type: 'number' },
+        display: {
+          formatter:       v => '$' + Number(v).toLocaleString(),
+          exportFormatter: v => String(v),
+        } },
+      { field: 'dept',   header: 'Department', size: { flex: 1 }, filter: { type: 'text' } },
+    ],
+    data: Array.from({ length: 100 }, (_, i) => ({
+      id:     i + 1,
+      name:   'Employee ' + (i + 1),
+      role:   ['Engineer','Designer','PM','QA'][i % 4],
+      salary: 65000 + i * 500,
+      dept:   ['Engineering','Design','Marketing','HR'][i % 4],
+    })),
+    sorting:    { enabled: true },
+    filtering:  { enabled: true },
+    selection:  { mode: 'multiple', showCheckboxes: true },
+    pagination: { enabled: true, pageSize: 25 },
+    appearance: { rowHeight: 36, headerHeight: 44, rowStriping: true,
+                  style: { height: '100%' } },
+    events: { onReady: (api) => { this.api = api } },
+  })
+
+  exportCsv(scope: Scope, filename: string) {
+    this.api?.exportCSV({ scope, filename })
+  }
+}`,
+  },
+}
+
 // ── Monaco loading placeholder (dark-themed, no jarring white flash) ─────────
 const MONACO_LOADING = (
   <div style={{
-    height: '100%', background: '#09090b',
+    height: '100%', width: '100%', background: 'var(--pg-bg)',
     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
   }}>
     <span style={{ width: 5, height: 5, borderRadius: '50%', background: '#7c3aed', opacity: 0.5,
@@ -945,7 +1412,13 @@ export function PlaygroundPage() {
   const [iframeReady, setIframeReady] = useState(false)
   const [running, setRunning] = useState(false)
   const [mobileTab, setMobileTab] = useState<'preview' | 'code'>('preview')
-  const [isMobile, setIsMobile] = useState(false)
+  // null until measured: the editor and preview mount only once the layout is
+  // known. Starting at false drew the desktop layout first on a phone, then
+  // swapped it out, so the preview frame loaded twice.
+  // 'compact' is a laptop-width desktop: five framework tabs plus the example
+  // tabs pushed Run off the screen at 1280px, so the example badges go.
+  const [layout, setLayout] = useState<'mobile' | 'compact' | 'desktop' | null>(null)
+  const isMobile = layout === 'mobile'
   const [srcDoc, setSrcDoc] = useState(LOADING_DOC)
   const [isDark, setIsDark] = useState(false)
 
@@ -996,8 +1469,9 @@ export function PlaygroundPage() {
   }, [])
 
   // ── Mobile detection ──
-  useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth < 640)
+  useLayoutEffect(() => {
+    const check = () => setLayout(
+      window.innerWidth < 900 ? 'mobile' : window.innerWidth < 1360 ? 'compact' : 'desktop')
     check()
     window.addEventListener('resize', check)
     return () => window.removeEventListener('resize', check)
@@ -1012,11 +1486,13 @@ export function PlaygroundPage() {
     const origin = window.location.origin
     const key = `${framework}:${origin}`
     if (!_srcDocCache[key]) {
-      _srcDocCache[key] = framework === 'react'
-        ? buildReactIframeSrcDoc(origin)
-        : framework === 'vue'
-        ? buildVueIframeSrcDoc(origin)
-        : buildVanillaIframeSrcDoc(origin)
+      _srcDocCache[key] = {
+        react: buildReactIframeSrcDoc,
+        vue: buildVueIframeSrcDoc,
+        svelte: buildSvelteIframeSrcDoc,
+        angular: buildAngularIframeSrcDoc,
+        vanilla: buildVanillaIframeSrcDoc,
+      }[framework](origin)
     }
     setIframeReady(false)
     setSrcDoc(_srcDocCache[key])
@@ -1028,7 +1504,6 @@ export function PlaygroundPage() {
     if (!win) return
     setRunning(true)
     win.postMessage({ type: 'RUN_CODE', code: codeToRun }, '*')
-    setTimeout(() => setRunning(false), 1500)
   }, [])
 
   // ── Theme sync — the preview iframe is a separate document, so it needs
@@ -1044,8 +1519,9 @@ export function PlaygroundPage() {
         sendTheme(isDark)
         const toRun = pendingCodeRef.current ?? code
         pendingCodeRef.current = null
-        setTimeout(() => sendCode(toRun), 600)
+        sendCode(toRun)
       }
+      if (e.data?.type === 'RAN') setRunning(false)
     }
     window.addEventListener('message', handler)
     return () => window.removeEventListener('message', handler)
@@ -1071,8 +1547,10 @@ export function PlaygroundPage() {
   handleCodeChangeRef.current = handleCodeChange
 
   // ── Framework & example switching ──
-  const examplesFor = (fw: Framework) =>
-    fw === 'react' ? REACT_EXAMPLES : fw === 'vue' ? VUE_EXAMPLES : VANILLA_EXAMPLES
+  const examplesFor = (fw: Framework) => ({
+    react: REACT_EXAMPLES, vue: VUE_EXAMPLES, svelte: SVELTE_EXAMPLES,
+    angular: ANGULAR_EXAMPLES, vanilla: VANILLA_EXAMPLES,
+  })[fw]
   const examples = examplesFor(framework)
 
   const switchFramework = (fw: Framework) => {
@@ -1092,23 +1570,24 @@ export function PlaygroundPage() {
   }
 
   const currentExample = examples[activeExample]
-  const isVue = framework === 'vue'
-  const isVanilla = framework === 'vanilla'
+  const fwMeta = FRAMEWORKS.find((f) => f.key === framework)!
+  // Monaco has no Svelte mode; HTML highlights the markup and the <script>.
+  const editorLang = framework === 'svelte' ? 'html' : 'typescript'
 
   // ── Monaco configuration ──
   const handleEditorMount = useCallback((editor: any, monaco: any) => {
     const oldModel = editor.getModel()
     if (!oldModel) return
-    const ext = framework === 'react' ? '.tsx' : '.ts'
+    const ext = framework === 'react' ? '.tsx' : framework === 'svelte' ? '.svelte' : '.ts'
     const targetUri = monaco.Uri.parse(`file:///app${ext}`)
     if (oldModel.uri.toString() === targetUri.toString()) return
     const stale = monaco.editor.getModel(targetUri)
     if (stale) stale.dispose()
-    const newModel = monaco.editor.createModel(oldModel.getValue(), 'typescript', targetUri)
+    const newModel = monaco.editor.createModel(oldModel.getValue(), editorLang, targetUri)
     editor.setModel(newModel)
     oldModel.dispose()
     newModel.onDidChangeContent(() => { handleCodeChangeRef.current(newModel.getValue()) })
-  }, [framework])
+  }, [framework, editorLang])
 
   const handleEditorBeforeMount = useCallback((monaco: any) => {
     const ts = monaco.languages.typescript.typescriptDefaults
@@ -1119,6 +1598,7 @@ export function PlaygroundPage() {
       jsx: monaco.languages.typescript.JsxEmit.React,
       jsxFactory: 'React.createElement',
       allowSyntheticDefaultImports: true,
+      experimentalDecorators: true,
       esModuleInterop: true,
       strict: false,
       noUnusedLocals: false,
@@ -1190,6 +1670,20 @@ export function PlaygroundPage() {
       "declare module '@elitegrid/vanilla' {\n" + ELITEGRID_TYPES + '\n}',
       'file:///node_modules/@elitegrid/vanilla/index.d.ts'
     )
+    ts.addExtraLib(
+      "declare module '@elitegrid/angular' {\n" + ELITEGRID_TYPES +
+      '\n  export function injectCreateGrid<TData = unknown>(options: GridOptions<TData>): GridInstance<TData>\n}',
+      'file:///node_modules/@elitegrid/angular/index.d.ts'
+    )
+    ts.addExtraLib(
+      `declare module '@angular/core' {
+        export function Component(meta: {
+          selector?: string; standalone?: boolean; imports?: any[]
+          template?: string; styles?: string[]; [key: string]: any
+        }): ClassDecorator
+      }`,
+      'file:///node_modules/@angular/core/index.d.ts'
+    )
   }, [])
 
   const monacoOptions = {
@@ -1245,12 +1739,12 @@ export function PlaygroundPage() {
                 <circle cx="35" cy="11" r="2.5" fill="#c4b5fd" />
               </svg>
             </div>
-            <span style={s.logoText}>EliteGrid</span>
+            {layout === 'desktop' && <span style={s.logoText}>EliteGrid</span>}
           </Link>
-          <span style={s.divider}>/</span>
-          <span style={s.pageTitle}>Playground</span>
+          {layout === 'desktop' && <span style={s.divider}>/</span>}
+          {layout === 'desktop' && <span style={s.pageTitle}>Playground</span>}
 
-          <div style={s.leftActions}>
+          <div style={{ ...s.leftActions, ...(isMobile ? { display: 'none' } : {}) }}>
             <button
               style={s.miniIconBtn}
               onClick={toggleTheme}
@@ -1269,7 +1763,7 @@ export function PlaygroundPage() {
               )}
             </button>
 
-            <Link href="/docs" style={s.miniIconBtn} title="Documentation" aria-label="Documentation">
+            <Link href="/docs" style={{ ...s.miniIconBtn, ...(layout === 'desktop' ? {} : { display: 'none' }) }} title="Documentation" aria-label="Documentation">
               <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
                 <rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" strokeWidth="1.5" />
                 <path d="M5 6h6M5 9.5h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -1278,23 +1772,30 @@ export function PlaygroundPage() {
           </div>
         </div>
 
-        <div style={s.fwTabs}>
-          <button
-            style={{ ...s.fwTab, ...(framework === 'react' ? s.fwTabReactActive : {}) }}
-            onClick={() => switchFramework('react')}>
-            <span style={s.reactIcon}>⚛</span> React
-          </button>
-          <button
-            style={{ ...s.fwTab, ...(isVue ? s.fwTabVueActive : {}) }}
-            onClick={() => switchFramework('vue')}>
-            <span style={{ ...s.vueIcon, ...(isVue ? { color: '#41b883' } : {}) }}>◆</span> Vue
-          </button>
-          <button
-            style={{ ...s.fwTab, ...(isVanilla ? s.fwTabVanillaActive : {}) }}
-            onClick={() => switchFramework('vanilla')}>
-            <span style={{ ...s.jsIcon, ...(isVanilla ? { color: '#f7df1e' } : {}) }}>JS</span> Vanilla
-          </button>
-        </div>
+        {isMobile ? (
+          // Five tabs do not fit beside Run on a phone; a native select does.
+          <select aria-label="Framework" value={framework} style={s.fwSelect}
+            onChange={(e) => switchFramework(e.target.value as Framework)}>
+            {FRAMEWORKS.map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}
+          </select>
+        ) : (
+          <div style={s.fwTabs}>
+            {FRAMEWORKS.map((f) => {
+              const on = framework === f.key
+              return (
+                <button key={f.key} aria-pressed={on}
+                  style={{
+                    ...s.fwTab,
+                    ...(on ? { background: `rgba(${f.rgb},0.12)`, color: `rgb(${f.rgb})`,
+                               boxShadow: `0 0 0 1px rgba(${f.rgb},0.2)` } : {}),
+                  }}
+                  onClick={() => switchFramework(f.key)}>
+                  <span style={{ ...s.fwIcon, ...(on ? { color: `rgb(${f.rgb})` } : {}) }}>{f.icon}</span> {f.label}
+                </button>
+              )
+            })}
+          </div>
+        )}
 
         <div style={s.topbarRight}>
           {!isMobile && (
@@ -1307,9 +1808,11 @@ export function PlaygroundPage() {
                     style={{ ...s.exTab, ...(isActive ? s.exTabActive : {}) }}
                     onClick={() => switchExample(key)}>
                     {ex.label}
-                    <span style={{ ...s.exBadge, ...(isActive ? s.exBadgeActive : {}) }}>
-                      {ex.badge}
-                    </span>
+                    {layout === 'desktop' && (
+                      <span style={{ ...s.exBadge, ...(isActive ? s.exBadgeActive : {}) }}>
+                        {ex.badge}
+                      </span>
+                    )}
                   </button>
                 )
               })}
@@ -1318,14 +1821,13 @@ export function PlaygroundPage() {
 
           <button
             style={{ ...s.runBtn, opacity: running ? 0.65 : 1, transform: running ? 'scale(0.97)' : 'scale(1)' }}
-            onClick={() => runCode(code)}
-            disabled={running}>
+            onClick={() => runCode(code)}>
             <span style={{ fontSize: 11 }}>{running ? '◌' : '▶'}</span>
             {running ? 'Running' : 'Run'}
           </button>
 
           <button
-            style={{ ...s.iconBtn, ...(copied ? s.iconBtnSuccess : {}) }}
+            style={{ ...s.iconBtn, ...(copied ? s.iconBtnSuccess : {}), ...(isMobile ? { display: 'none' } : {}) }}
             onClick={() => copy(code)}
             title="Copy code">
             {copied ? '✓' : '⎘'}
@@ -1351,7 +1853,7 @@ export function PlaygroundPage() {
       )}
 
       {/* ── Main area ────────────────────────────────────────────── */}
-      {isMobile ? (
+      {layout === null ? <div style={{ flex: 1 }} /> : isMobile ? (
         <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
           <div style={s.mobileViewToggle}>
             <button style={{ ...s.mobileViewBtn, ...(mobileTab === 'preview' ? s.mobileViewBtnActive : {}) }}
@@ -1364,13 +1866,13 @@ export function PlaygroundPage() {
           <div style={{ flex: 1, minHeight: 0, position: 'relative' }}>
             <div style={{ ...s.mobilePane, display: mobileTab === 'preview' ? 'flex' : 'none' }}>
               <iframe ref={iframeRef} srcDoc={srcDoc} style={s.iframe}
-                sandbox="allow-scripts allow-same-origin allow-forms"
+                sandbox={PLAYGROUND_SANDBOX}
                 title="EliteGrid preview" />
             </div>
             <div style={{ ...s.mobilePane, display: mobileTab === 'code' ? 'flex' : 'none' }}>
               <Editor
                 key={`mobile-${framework}`}
-                defaultLanguage="typescript"
+                defaultLanguage={editorLang}
                 value={code}
                 theme={isDark ? 'vs-dark' : 'vs'}
                 loading={MONACO_LOADING}
@@ -1389,7 +1891,7 @@ export function PlaygroundPage() {
             <div style={s.paneHeader}>
               <div style={s.paneHeaderLeft}>
                 <span style={s.fileTab}>
-                  <span style={{ color: isVue ? '#41b883' : isVanilla ? '#f7df1e' : '#7c3aed', fontSize: 10, marginRight: 5 }}>◆</span>
+                  <span style={{ color: framework === 'react' ? '#7c3aed' : `rgb(${fwMeta.rgb})`, fontSize: 10, marginRight: 5 }}>◆</span>
                   {currentExample.filename}
                 </span>
                 <span style={s.exampleDesc}>{currentExample.desc}</span>
@@ -1402,7 +1904,7 @@ export function PlaygroundPage() {
             <div style={s.editorWrap}>
               <Editor
                 key={`desktop-${framework}`}
-                defaultLanguage="typescript"
+                defaultLanguage={editorLang}
                 value={code}
                 theme={isDark ? 'vs-dark' : 'vs'}
                 loading={MONACO_LOADING}
@@ -1425,14 +1927,12 @@ export function PlaygroundPage() {
             <div style={s.paneHeader}>
               <div style={s.paneHeaderLeft}>
                 <span style={s.previewLabel}>Preview</span>
-                {isVue && (
-                  <span style={s.vueLiveBadge}>
-                    <span style={{ color: '#41b883' }}>◆</span> Vue 3 · Live
-                  </span>
-                )}
-                {isVanilla && (
-                  <span style={s.vanillaLiveBadge}>
-                    <span style={{ color: '#f7df1e' }}>JS</span> Zero deps · Live
+                {fwMeta.badge && (
+                  <span style={{
+                    ...s.liveBadge, color: `rgb(${fwMeta.rgb})`,
+                    background: `rgba(${fwMeta.rgb},0.08)`, border: `1px solid rgba(${fwMeta.rgb},0.15)`,
+                  }}>
+                    <span>{fwMeta.icon}</span> {fwMeta.badge}
                   </span>
                 )}
                 {!iframeReady && (
@@ -1444,7 +1944,7 @@ export function PlaygroundPage() {
                 )}
               </div>
               <div style={s.paneHeaderRight}>
-                <span style={isVue ? s.previewHintVue : isVanilla ? s.previewHintVanilla : s.previewHint}>Live output</span>
+                <span style={framework === 'react' ? s.previewHint : { ...s.previewHint, color: `rgba(${fwMeta.rgb},0.4)` }}>Live output</span>
               </div>
             </div>
             <div style={s.iframeWrap}>
@@ -1452,7 +1952,7 @@ export function PlaygroundPage() {
                 ref={iframeRef}
                 srcDoc={srcDoc}
                 style={s.iframe}
-                sandbox="allow-scripts allow-same-origin allow-forms"
+                sandbox={PLAYGROUND_SANDBOX}
                 title="EliteGrid preview"
               />
             </div>
@@ -1466,9 +1966,9 @@ export function PlaygroundPage() {
         <span style={s.footerLeft}>
           Import <code style={s.inlineCode}>@elitegrid/{framework}</code> — no install needed in playground.
         </span>
-        <a href="https://elitegrid.dev#waitlist" style={s.footerLink}>
+        <Link href="/docs/getting-started" style={s.footerLink}>
           Get started with npm install →
-        </a>
+        </Link>
       </div>
     </div>
   )
@@ -1512,7 +2012,9 @@ const s: Record<string, React.CSSProperties> = {
   },
   divider: { color: 'rgba(var(--pg-fg-rgb),0.1)', margin: '0 2px' },
   pageTitle: { fontSize: '0.8125rem', color: 'var(--pg-text-4)', fontWeight: 400 },
-  topbarRight: { display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 },
+  // Shrinks before anything else, and the example tabs inside it scroll, so Run
+  // and Copy stay on screen at any width.
+  topbarRight: { display: 'flex', alignItems: 'center', gap: 10, flexShrink: 1, minWidth: 0 },
 
   fwTabs: {
     display: 'flex', gap: 2,
@@ -1525,31 +2027,20 @@ const s: Record<string, React.CSSProperties> = {
     border: 'none', background: 'transparent', color: 'var(--pg-text-3)',
     cursor: 'pointer', transition: 'all 0.15s', letterSpacing: '0.01em',
   },
-  fwTabReactActive: {
-    background: 'rgba(97,218,251,0.12)', color: '#61dafb',
-    boxShadow: '0 0 0 1px rgba(97,218,251,0.2)',
+  fwSelect: {
+    flex: 1, minWidth: 0, fontSize: '0.85rem', fontWeight: 600, padding: '6px 8px', borderRadius: 8,
+    border: '1px solid rgba(var(--pg-fg-rgb),0.1)', background: 'var(--pg-bg-raised)', color: 'var(--pg-text-1)',
   },
-  fwTabVueActive: {
-    background: 'rgba(65,184,131,0.12)', color: '#41b883',
-    boxShadow: '0 0 0 1px rgba(65,184,131,0.2)',
-  },
-  fwTabVanillaActive: {
-    background: 'rgba(247,223,30,0.12)', color: '#f7df1e',
-    boxShadow: '0 0 0 1px rgba(247,223,30,0.2)',
-  },
-  reactIcon: { fontSize: '0.9rem' },
-  vueIcon: { fontSize: '0.75rem', color: 'var(--pg-text-4)', transition: 'color 0.15s' },
-  jsIcon: {
-    fontSize: '0.65rem', fontWeight: 700, color: 'var(--pg-text-4)', transition: 'color 0.15s',
-  },
+  fwIcon: { fontSize: '0.7rem', fontWeight: 700, color: 'var(--pg-text-4)', transition: 'color 0.15s' },
 
   exTabs: {
+    overflowX: 'auto' as const, minWidth: 0, flexShrink: 1,
     display: 'flex', gap: 2,
     background: 'rgba(var(--pg-fg-rgb),0.025)', borderRadius: 8, padding: 3,
     border: '1px solid rgba(var(--pg-fg-rgb),0.05)',
   },
   exTab: {
-    display: 'flex', alignItems: 'center', gap: 6,
+    display: 'flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap' as const, flexShrink: 0,
     fontSize: '0.775rem', fontWeight: 500, padding: '5px 11px', borderRadius: 6,
     border: 'none', background: 'transparent', color: 'var(--pg-text-3)',
     cursor: 'pointer', transition: 'all 0.15s', letterSpacing: '0.01em',
@@ -1650,17 +2141,9 @@ const s: Record<string, React.CSSProperties> = {
     textTransform: 'uppercase' as const, letterSpacing: '0.06em',
   },
   previewHint:        { fontSize: '0.7rem', color: 'rgba(var(--pg-fg-rgb),0.08)' },
-  previewHintVue:     { fontSize: '0.7rem', color: 'rgba(65,184,131,0.4)' },
-  previewHintVanilla: { fontSize: '0.7rem', color: 'rgba(247,223,30,0.4)' },
-  vueLiveBadge: {
+  liveBadge: {
     display: 'flex', alignItems: 'center', gap: 5,
-    fontSize: '0.72rem', color: '#41b883', padding: '2px 8px', borderRadius: 4,
-    background: 'rgba(65,184,131,0.08)', border: '1px solid rgba(65,184,131,0.15)', fontWeight: 600,
-  },
-  vanillaLiveBadge: {
-    display: 'flex', alignItems: 'center', gap: 5,
-    fontSize: '0.72rem', color: '#f7df1e', padding: '2px 8px', borderRadius: 4,
-    background: 'rgba(247,223,30,0.08)', border: '1px solid rgba(247,223,30,0.15)', fontWeight: 600,
+    fontSize: '0.72rem', padding: '2px 8px', borderRadius: 4, fontWeight: 600,
   },
   loadingDots: { display: 'flex', gap: 1, color: 'var(--pg-text-4)', fontSize: 18, lineHeight: '1' },
   dot: { display: 'inline-block' },
