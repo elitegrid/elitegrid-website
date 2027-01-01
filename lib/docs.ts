@@ -63,7 +63,7 @@ export const CHAPTER_GROUPS: { label: string; slugs: string[] }[] = [
       'performance',
     ],
   },
-  { label: 'Reference', slugs: ['full-example', 'glossary'] },
+  { label: 'Reference', slugs: ['full-example', 'glossary', 'ai-assistants'] },
 ]
 
 /** Groups the chapters for the sidebar, in `CHAPTER_GROUPS` order. */

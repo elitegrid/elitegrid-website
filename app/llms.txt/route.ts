@@ -11,7 +11,7 @@ import { SITE_URL } from '@/lib/seo'
  * OpenAI, Anthropic and Google does not mention llms.txt, and Google has
  * said it ignores it; adoption across the top 1,000 sites sits under 10%.
  * No citation lift has been demonstrated. It is here because this site is
- * 22 documentation chapters deep and the file costs nothing to GENERATE —
+ * 23 documentation chapters deep and the file costs nothing to GENERATE —
  * it is built from the same index that renders the docs, so it
  * cannot drift the way a hand-written copy would. If it turns out to be
  * worthless, deleting it costs one file.

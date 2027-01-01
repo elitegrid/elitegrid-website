@@ -10,9 +10,11 @@
     "lint": "eslint",
     "docs:build": "node scripts/generate-docs.mjs",
     "demos:verify": "node --experimental-strip-types scripts/verify-demos.mjs",
+    "mcp:verify": "node scripts/verify-mcp.mjs",
     "demos:posters": "node --experimental-strip-types scripts/capture-posters.mjs"
   },
   "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
     "@monaco-editor/react": "^4.7.0",
     "@shikijs/rehype": "^4.2.0",
     "@supabase/supabase-js": "^2.106.1",
@@ -28,9 +30,11 @@
     "remark-rehype": "^11.1.2",
     "resend": "^6.12.3",
     "shiki": "^4.2.0",
-    "unified": "^11.0.5"
+    "unified": "^11.0.5",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",

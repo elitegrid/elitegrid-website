@@ -10,7 +10,7 @@ export const metadata: Metadata = pageMetadata({
   path: '/privacy',
 })
 
-const UPDATED = '25 October 2026'
+const UPDATED = '1 January 2027'
 
 /**
  * Deliberately plain: no hero, no reveal animations, no chrome beyond a way
@@ -33,10 +33,10 @@ export default function PrivacyPage() {
 
         <Prose>
           <P>
-            EliteGrid is an open-source data grid library. This page covers the
-            website at elitegrid.dev. The library itself sends nothing anywhere
-            — it runs entirely in your browser and makes no network calls of
-            its own.
+            EliteGrid is a data grid library. This page covers the website at
+            elitegrid.dev, including its MCP server. The library itself sends
+            nothing anywhere — it runs entirely in your browser and makes no
+            network calls of its own.
           </P>
 
           <H>The short version</H>
@@ -53,7 +53,8 @@ export default function PrivacyPage() {
             project is hosted in the European Union, and your data stays there.
           </P>
           <P>
-            Nothing is recorded until you choose from the consent banner.
+            Until you choose, your visit is counted anonymously, the same way as if
+            you reject.
           </P>
           <P>
             <B>If you accept</B>, we record the pages you visit, where you
@@ -89,6 +90,20 @@ export default function PrivacyPage() {
             The feedback form stores the name, email address and message you
             type, so we can read the report and reply to it. If you leave the
             name and email blank, we keep only the message.
+          </P>
+
+          <H>If you connect an AI assistant</H>
+          <P>
+            Our{' '}
+            <Link href="/docs/ai-assistants" className="text-[#7c3aed] underline underline-offset-2">
+              MCP server
+            </Link>{' '}
+            lets an AI assistant look things up in the EliteGrid docs. It
+            receives what the assistant sends with each request: a search
+            phrase or page name, your framework and, if given, your EliteGrid
+            version. We use that to answer the request and do not store it. It
+            needs no account, sets no cookies and runs no analytics. The company
+            that makes your assistant has its own privacy policy.
           </P>
 
           <H>Who else sees it</H>

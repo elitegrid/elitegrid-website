@@ -152,7 +152,7 @@ const devFeatures = [
         <path d="M6.5 7h5M6.5 10h3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
       </svg>
     ),
-    desc: '22 chapters with every example in React, Vue, Svelte, Angular and vanilla JS, written so a junior developer can integrate from docs alone — no AI assist, no Stack Overflow, no tribal knowledge. Documentation as a first-class feature.',
+    desc: '23 chapters with every example in React, Vue, Svelte, Angular and vanilla JS, written so a junior developer can integrate from docs alone — no AI assist, no Stack Overflow, no tribal knowledge. Documentation as a first-class feature.',
   },
   {
     num: '06',
@@ -763,7 +763,7 @@ export default function Home() {
             <Link href="/docs" className="text-[#5b21b6] dark:text-[#7c3aed] font-medium">
               documentation
             </Link>
-            {' '}— three 22-chapter manuals, one per adapter.
+            {' '}— 23 chapters, each with code for all five frameworks.
           </p>
         </Reveal>
       </section>

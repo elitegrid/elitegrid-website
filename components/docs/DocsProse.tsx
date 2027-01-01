@@ -7,6 +7,7 @@ import DocsLiveDemo from './DocsLiveDemo'
 const LANG_LABEL: Record<string, string> = {
   ts: 'ts', tsx: 'tsx', js: 'js', vue: 'vue', svelte: 'svelte',
   html: 'html', css: 'css', json: 'json', bash: 'shell', sh: 'shell',
+  toml: 'toml', text: 'text',
 }
 
 function guessLang(code: string): string {

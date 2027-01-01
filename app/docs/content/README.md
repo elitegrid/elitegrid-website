@@ -34,6 +34,7 @@ Each chapter is self-contained and builds on the previous one. If you are brand 
 | [Performance & Large Data](./14-performance.md) | Virtualization, 1M rows, server-side data |
 | [Full Working Example](./15-full-example.md) | Everything combined in one file |
 | [Glossary](./16-glossary.md) | Plain-English definitions of every term used in this manual |
+| [AI Assistants (MCP)](./23-ai-assistants.md) | Connect Claude, Cursor, VS Code or Codex to these docs |
 
 > **New to data grids?** Keep the [Glossary](/docs/glossary) open in a second tab. Every bolded term in the chapters (virtualization, comparator, debounce, ARIA, closure…) is defined there in one place.
 

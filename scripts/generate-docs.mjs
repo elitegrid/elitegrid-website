@@ -25,7 +25,7 @@
 //   it has no section for, to the vanilla example with a note. A section whose
 //   body is just `TODO` counts as missing, so `grep TODO` lists what is left.
 
-import { readFile, readdir, writeFile } from 'fs/promises'
+import { mkdir, readFile, readdir, writeFile } from 'fs/promises'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
@@ -42,6 +42,13 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.join(__dirname, '..')
 const SRC = path.join(ROOT, 'app', 'docs', 'content')
 const OUT_FILE = path.join(ROOT, 'lib', 'docs-content.json')
+
+// The published EliteGrid release this manual describes. The MCP server
+// (app/mcp) answers from one snapshot per release, lib/mcp/docs-<version>.json,
+// and this run writes only the current one. On a new release: bump this, run
+// docs:build, and import the new file in lib/mcp/docs.ts. The old file stays.
+const DOCS_VERSION = '0.3.0'
+const MCP_FILE = path.join(ROOT, 'lib', 'mcp', `docs-${DOCS_VERSION}.json`)
 
 // Tab order, and the order sections are emitted in. React first: it is the
 // default for a visitor who has not picked one.
@@ -169,6 +176,24 @@ function markJsx(md) {
   )
 }
 
+/**
+ * The same marked markdown as plain data for the MCP server: a string is shared
+ * text, an object holds one version per framework.
+ */
+function toMcpParts(marked) {
+  return marked
+    .replace(/^\[\[LIVE_DEMO:[^\]]*\]\]\s*$/gm, '')
+    .split(/^\[\[FW_GROUP:\w+\]\]\n([\s\S]*?)^\[\[FW_GROUP_END\]\]$/m)
+    .map((text, i) =>
+      i % 2 === 0
+        ? text.trim()
+        : Object.fromEntries(
+            [...text.matchAll(/^\[\[FW_OPEN:(\w+)\]\]\n([\s\S]*?)^\[\[FW_CLOSE\]\]$/gm)].map((m) => [m[1], m[2].trim()])
+          )
+    )
+    .filter(Boolean)
+}
+
 const TABS =
   '<div class="fw-tabs" role="group" aria-label="Framework">' +
   FRAMEWORKS.map((f) => `<button type="button" class="fw-tab" data-fw-tab="${f.key}">${f.label}</button>`).join('') +
@@ -289,7 +314,14 @@ async function buildPage(file, titleOverride, blurb) {
   if (/\[\[(FW_|LIVE_DEMO)/.test(html)) throw new Error(`${file}: a marker was left in the HTML`)
   const todo = items.flatMap((i) => (i.type === 'group' ? i.sections.filter(isTodo).map((s) => s.fw) : []))
 
-  return { page: { num, slug, title, blurb: blurb ?? '', html, toc: extractToc(marked) }, todo }
+  const parts = toMcpParts(marked)
+  if (/\[\[(FW_|LIVE_DEMO)/.test(JSON.stringify(parts))) throw new Error(`${file}: a marker was left in the MCP docs`)
+
+  return {
+    page: { num, slug, title, blurb: blurb ?? '', html, toc: extractToc(marked) },
+    mcp: { slug: slug || 'overview', title, blurb: blurb ?? '', parts },
+    todo,
+  }
 }
 
 async function main() {
@@ -298,19 +330,26 @@ async function main() {
   const blurbs = parseBlurbs(readme)
 
   const todo = {}
-  const { page: overview, todo: t0 } = await buildPage('README.md', 'Overview', 'Start here — the EliteGrid manual')
+  const { page: overview, mcp: overviewMcp, todo: t0 } = await buildPage('README.md', 'Overview', 'Start here — the EliteGrid manual')
   if (t0.length) todo['README.md'] = t0
 
   const chapters = []
+  const mcpPages = [overviewMcp]
   for (const file of files.filter((f) => /^\d+-/.test(f)).sort()) {
     const slug = /^\d+-(.+)\.md$/.exec(file)[1]
-    const { page, todo: t } = await buildPage(file, null, blurbs[slug])
+    const { page, mcp, todo: t } = await buildPage(file, null, blurbs[slug])
     chapters.push(page)
+    // How to connect the MCP server is no use to an assistant already connected,
+    // and its sample questions would match real ones in search.
+    if (slug !== 'ai-assistants') mcpPages.push(mcp)
     if (t.length) todo[file] = t
   }
 
   await writeFile(OUT_FILE, JSON.stringify({ frameworks: FRAMEWORKS, overview, chapters }, null, 2) + '\n', 'utf8')
   console.log(`Wrote ${OUT_FILE}: overview + ${chapters.length} chapters`)
+  await mkdir(path.dirname(MCP_FILE), { recursive: true })
+  await writeFile(MCP_FILE, JSON.stringify({ version: DOCS_VERSION, pages: mcpPages }, null, 1) + '\n', 'utf8')
+  console.log(`Wrote ${MCP_FILE}`)
   const left = Object.entries(todo)
   if (left.length) {
     console.log(`  sections still TODO (shown as the vanilla example where possible):`)
