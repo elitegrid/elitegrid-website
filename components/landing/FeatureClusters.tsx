@@ -51,7 +51,7 @@ const CLUSTERS: Cluster[] = [
     label: 'Editing',
     features: [
       { title: 'Inline editing', desc: 'Text, number, select, date and textarea editors, with async validation.', api: 'edit.enabled' },
-      { title: 'Clipboard copy', desc: 'Copy a cell, a range or the whole selection, as TSV the spreadsheet understands.', api: 'clipboard.enabled' },
+      { title: 'Clipboard copy', desc: 'Copy a cell or the whole selection, as TSV the spreadsheet understands.', api: 'clipboard.enabled' },
     ],
   },
   {

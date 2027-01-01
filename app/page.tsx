@@ -177,6 +177,7 @@ const releases = [
   { version: '0.1.1', state: 'on npm', summary: 'Parity fixes across the three adapters', kind: 'done' },
   { version: '0.2.0', state: 'on npm', summary: 'Modular registration plus 32 features', kind: 'done' },
   { version: '0.3.0', state: 'on npm', summary: 'Svelte and Angular adapters', kind: 'active' },
+  { version: 'next', state: 'coming soon', summary: 'EliteGrid Pro: range selection and fill handle, paste, master/detail, tool panels, styled Excel export', kind: 'planned' },
   { version: 'later', state: 'backlog', summary: 'Tree data, opt-in XLSX export', kind: 'planned' },
 ] as const
 
@@ -304,6 +305,12 @@ export default function Home() {
               </Link>
               <InstallButton className={`${btnGhost} font-code text-[13.5px] px-[20px] py-[13px]`} />
             </div>
+
+            <p className="mt-5 text-[13.5px] leading-[1.6]">
+              <a href="#roadmap" className="text-[#5b21b6] dark:text-[#a78bfa] hover:underline underline-offset-2">
+                EliteGrid Pro is coming soon: range selection, paste, master/detail, tool panels and styled Excel export. The free grid stays free.
+              </a>
+            </p>
 
             {/* Stats as one inline rule. Centred copy does not want a second
                 rectangle under it, and the boxed 4-up only existed to fill the
@@ -538,7 +545,7 @@ export default function Home() {
               </h2>
             </div>
             <p className="text-[16px] text-[#525252] dark:text-[#7a8399] max-w-[330px] leading-[1.7]">
-              Everything ships in the box. Pick the part of the grid you are thinking about rather than reading one long list.
+              All 32 ship in the free package. Pick the part of the grid you are thinking about rather than reading one long list.
             </p>
           </div>
         </Reveal>
@@ -568,13 +575,13 @@ export default function Home() {
             release, so the eye lands on 0.3.0 rather than on a wall of
             identical cards, then fading purple into the backlog. */}
         <Reveal>
-          <ol className="relative grid grid-cols-2 min-[900px]:grid-cols-5 gap-x-4 gap-y-8 list-none p-0 mb-12">
+          <ol className="relative grid grid-cols-2 min-[900px]:grid-cols-6 gap-x-4 gap-y-8 list-none p-0 mb-12">
             <span
               aria-hidden
               className="hidden min-[900px]:block absolute left-0 right-0 top-[7px] h-0.5"
               style={{
                 background:
-                  'linear-gradient(to right, #16a34a 0%, #16a34a 52%, #7c3aed 52%, #7c3aed 78%, rgba(124,58,237,0.45) 78%, rgba(124,58,237,0.12) 100%)',
+                  'linear-gradient(to right, #16a34a 0%, #16a34a 43%, #7c3aed 43%, #7c3aed 65%, rgba(124,58,237,0.45) 65%, rgba(124,58,237,0.12) 100%)',
               }}
             />
             {releases.map(r => {

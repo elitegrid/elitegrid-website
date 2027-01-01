@@ -23,15 +23,15 @@ export interface FaqItem {
 export const FAQ: FaqItem[] = [
   {
     q: 'What is EliteGrid?',
-    a: 'EliteGrid is a free, open TypeScript data grid library for React, Vue, Svelte, Angular and plain JavaScript. It ships row grouping, column virtualization, cell editors, filtering, clipboard copy, detail rows and localization behind a grouped config API, with zero runtime dependencies and WCAG 2.1 AA accessibility.',
+    a: 'EliteGrid is a TypeScript data grid library for React, Vue, Svelte, Angular and plain JavaScript, free to use in personal and commercial apps. It ships row grouping, column virtualization, cell editors, filtering, clipboard copy, detail rows and localization behind a grouped config API, with zero runtime dependencies and WCAG 2.1 AA accessibility.',
   },
   {
-    q: 'Is every EliteGrid feature free?',
-    a: 'Yes. There is no paid tier and no licence key, so nothing is held back: row grouping with aggregation, the set filter, clipboard copy, detail rows, cell editors, column virtualization and localization all ship in the package you install.',
+    q: 'What is free, and what is in EliteGrid Pro?',
+    a: 'Everything on npm today is free to use, including in commercial apps: row grouping with aggregation, the set filter, clipboard copy, detail rows, cell editors, column virtualization and localization. These stay free. EliteGrid Pro, coming soon, adds range selection with a fill handle, clipboard paste, nested master/detail grids, tool panels and styled Excel export. EliteGrid is free to use but not open source; the licence ships in each package.',
   },
   {
     q: 'Is row grouping free in EliteGrid?',
-    a: 'Yes. Row grouping with sum, average, min, max and count aggregation is included at no cost, and so are the set filter, clipboard copy and detail-row expansion. There is no paid tier, so no feature is held back from one.',
+    a: 'Yes. Row grouping with sum, average, min, max and count aggregation is included at no cost, and so are the set filter, clipboard copy and detail-row expansion. Row grouping stays in the free package when Pro launches.',
   },
   {
     q: 'Does EliteGrid work with React, Vue, Svelte, Angular and vanilla JavaScript?',
