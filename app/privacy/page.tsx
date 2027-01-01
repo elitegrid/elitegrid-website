@@ -53,8 +53,7 @@ export default function PrivacyPage() {
             project is hosted in the European Union, and your data stays there.
           </P>
           <P>
-            Until you choose, your visit is counted anonymously, the same way as if
-            you reject.
+            Nothing is recorded until you choose from the consent banner.
           </P>
           <P>
             <B>If you accept</B>, we record the pages you visit, where you
