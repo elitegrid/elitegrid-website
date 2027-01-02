@@ -51,7 +51,7 @@ export const CHAPTER_GROUPS: { label: string; slugs: string[] }[] = [
   { label: 'Rows & Grouping', slugs: ['grouping', 'row-features'] },
   {
     label: 'Appearance & Data',
-    slugs: ['appearance', 'export', 'menus-and-clipboard', 'live-data'],
+    slugs: ['appearance', 'export', 'printing', 'aligned-grids', 'menus-and-clipboard', 'live-data'],
   },
   {
     label: 'Advanced',

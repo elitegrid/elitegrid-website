@@ -46,6 +46,7 @@
   --eg-toolbar-bg: #ffffff; /* toolbar (export button row) background */
   --eg-surface: #ffffff; /* popover and floating UI backgrounds */
   --eg-hover-bg: #f3f4f6; /* hover highlight on rows and icon buttons */
+  --eg-column-hover-bg: rgba(90, 93, 237, 0.06); /* A10 — tint over every cell of the hovered column (appearance.columnHover) */
   --eg-overlay-bg: rgba(
     255,
     255,
@@ -473,6 +474,7 @@
   --eg-toolbar-bg: #16162a;
   --eg-surface: #1e1e2e;
   --eg-hover-bg: #2a2a3e;
+  --eg-column-hover-bg: rgba(129, 140, 248, 0.1);
   --eg-overlay-bg: rgba(30, 30, 46, 0.85);
 
   /* ── Selected row ───────────────────────── */
@@ -578,6 +580,7 @@
     --eg-toolbar-bg: #16162a;
     --eg-surface: #1e1e2e;
     --eg-hover-bg: #2a2a3e;
+    --eg-column-hover-bg: rgba(129, 140, 248, 0.1);
     --eg-overlay-bg: rgba(30, 30, 46, 0.85);
 
     /* ── Selected row ───────────────────────── */
@@ -906,6 +909,12 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   width: 100%;
+}
+
+/* A8 — a merged cell's label lets the pointer through to the row under it.
+   A control inside a cellRenderer still takes its own clicks. */
+.yg-cell__merge-label :is(a, button, input, select, textarea, [tabindex]) {
+  pointer-events: auto;
 }
 
 /* Checkbox cell — fixed 48px, centered */

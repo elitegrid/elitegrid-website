@@ -237,7 +237,7 @@ A component works the same way: `cellRenderer: () => StatusBadge`, where `Status
 }
 ```
 
-> **Angular, as of 0.3.0:** a renderer may also return a standalone component class or an `<ng-template>`, but the grid renders it **without inputs or template context**, so it cannot read the cell's value. Return a string for value-dependent content, and use `cellClass` for styling it.
+> **Angular, as of 0.4.0:** a renderer may also return a standalone component class or an `<ng-template>`, but the grid renders it **without inputs or template context**, so it cannot read the cell's value. Return a string for value-dependent content, and use `cellClass` for styling it.
 
 :::
 
@@ -340,7 +340,7 @@ It takes over rendering entirely, replacing the auto-generated text span.
 }
 ```
 
-As with cell renderers, a component returned here receives no inputs in 0.3.0, so build the label as a string.
+As with cell renderers, a component returned here receives no inputs in 0.4.0, so build the label as a string.
 
 :::
 
@@ -516,6 +516,118 @@ Band height is `appearance.groupHeaderHeight` (default 36) per level. `appearanc
 
 ---
 
+## Letting users move columns
+
+With `ColumnReorderModule` registered (`AllModules` contains it), users can rearrange the columns themselves. It is **on by default**.
+
+| How | What it does |
+| --- | --- |
+| Drag a header | A line shows where the column will land |
+| Drag a column group's heading | Moves the whole group |
+| Drop a column on the pinned area | Pins it. Dragging it out unpins it |
+| `Shift`+`←` / `Shift`+`→` on a focused header | Moves the column one place |
+| **Move left** / **Move right** in the [column menu](/docs/menus-and-clipboard#the-column-menu) | The same, and the way to do it on a touch screen |
+
+A column stays inside its [column group](#multi-level-column-groups). When nothing is pinned yet there is no pinned area to drop on, so pin the first column from the column menu.
+
+```ts
+columnReorder: false                                          // off for the whole grid
+{ field: 'id', header: 'ID', display: { movable: false } }    // off for one column
+```
+
+`onColumnReorder` in [Events](/docs/events#column-state-changes) reports the new order. To remember it between visits, see [Grid state](/docs/localization-and-state#grid-state).
+
+---
+
+## Letting the grid make the columns
+
+Leave `columns` out and the grid makes one per field, from the first 100 rows:
+
+```ts
+import { createGrid, AllModules } from '@elitegrid/__FW__'
+
+const grid = createGrid({ modules: [AllModules], data })
+```
+
+- `firstName` and `first_name` both become the header "First Name".
+- Number, date and boolean fields get the matching [filter](/docs/filtering#filter-types--the-filter-group-on-a-column).
+- A nested object becomes a [column group](#multi-level-column-groups).
+
+To adjust the result, call `generateColumns` yourself:
+
+```ts
+import { createGrid, generateColumns, AllModules } from '@elitegrid/__FW__'
+
+const grid = createGrid<Employee>({
+  modules: [AllModules],
+  columns: generateColumns(data, {
+    salary: { header: 'Pay' }, // change one column
+    internalNote: false,       // leave one out
+  }),
+  data,
+})
+```
+
+> The columns are made **once**, when the first rows arrive. Rows that arrive later with new fields do not add columns. Use `api.setColumns(generateColumns(rows))` for that.
+>
+> `columns: []` is not the same as leaving `columns` out. An empty list means "no columns".
+
+---
+
+## Merged and wide cells
+
+### One tall cell for equal values
+
+```ts
+{ field: 'department', header: 'Department', display: { mergeRows: true } }
+```
+
+Neighbouring rows with the same value show as one tall cell, and its label stays in view while you scroll through a long block. **Only neighbours merge, so sort by the column first.** Blank cells never merge.
+
+For a rule of your own, pass a function. It receives two rows that are next to each other:
+
+```ts
+display: {
+  mergeRows: (above, row) =>
+    above.company === row.company && above.department === row.department,
+}
+```
+
+> **Only the picture is merged.** Every row keeps its own value and its own cell. An edit changes one row, the arrow keys move one row at a time, and copy and CSV export include the value on every row.
+
+Change the line around a block with the `--eg-merge-border` CSS variable.
+
+### One wide cell across columns
+
+```ts
+{
+  field: 'name',
+  header: 'Name',
+  display: { spanTo: (row) => (row.isSubtotal ? 'status' : null) },
+}
+```
+
+`spanTo` returns the **id of the last column to cover**, or `null` for an ordinary cell. Because you name a column instead of counting, the cell still ends in the same place when the user hides a column in between. A wide cell never crosses a pinned edge.
+
+---
+
+## Very large whole numbers (BigInt)
+
+JavaScript numbers lose accuracy above 9,007,199,254,740,991. If your IDs or amounts go past that, use `BigInt` values. They need no setup:
+
+```ts
+const data = [
+  { id: 1, account: 9007199254740993n },
+  { id: 2, account: 9007199254740994n },
+]
+
+columns: [{ field: 'account', header: 'Account', filter: { type: 'number' } }]
+```
+
+Showing, sorting, filtering, editing, and the `sum`, `min` and `max` totals are all exact. Plain numbers and BigInts can sit in the same column.
+
+---
+
 ## Column virtualization
 
 Only the columns near the viewport are in the DOM, which is what keeps an 80-column grid fast. On by default.
@@ -530,7 +642,7 @@ scroll: {
 
 `columnBufferSize` is deliberately far smaller than `bufferSize`: a column is much wider than a row is tall, so one per side is a comparable pixel cushion.
 
-Turn `virtualizeColumns` off when an off-screen cell must still exist in the DOM — a test that queries every cell, a print stylesheet, or a CSS selector that spans the whole row.
+Turn `virtualizeColumns` off when an off-screen cell must still exist in the DOM — a test that queries every cell, or a CSS selector that spans the whole row.
 
 > Named positively on purpose: `virtualizeColumns: true` means columns *are* virtualized, so turning it off reads as what it does. And `columnBufferSize` means a grid that flickers on fast horizontal scroll can widen the cushion instead of giving up virtualization entirely.
 
@@ -538,7 +650,23 @@ Turn `virtualizeColumns` off when an off-screen cell must still exist in the DOM
 
 ## Changing columns at runtime
 
-You don't pass new columns to re-configure the grid. Instead, use the [Grid API](/docs/grid-api):
+Passing a different `columns` array to your component does not change a grid that already exists. Use the [Grid API](/docs/grid-api).
+
+### Replacing or adding columns
+
+```ts
+api.setColumns(orderColumns) // replace them all
+
+api.setColumns((current) => [...current, { field: 'email', header: 'Email' }]) // add one
+```
+
+The list you give is the whole list. A column that is not in it is removed, together with its sort, filter and grouping.
+
+For a column that stays, **what the user changed is kept**: its width, order, pinning, visibility, sort and filter. The exception is a setting you changed yourself in the new definition, where yours wins. Columns are matched by id, which is the `field` unless you set one.
+
+> A column that is removed and added again later is a new column. To take one away for a while, hide it with `setColumnVisible()`.
+
+### Changing one setting
 
 ```ts
 api.setColumnVisible('internalNotes', true) // show a hidden column

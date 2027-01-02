@@ -34,10 +34,11 @@ const grid = createGrid<User>({
 | `theme` | `'light' \| 'dark' \| 'auto'` | `'light'` | Color theme (`auto` follows the OS) |
 | `density` | `'compact' \| 'normal' \| 'comfortable'` | `'normal'` | Vertical spacing preset |
 | `rowHeight` | `number` | `40` | Body row height in pixels |
-| `headerHeight` | `number` | `44` | Header row height in pixels |
+| `headerHeight` | `number` | `44` | Header row height in pixels. `0` leaves the header out, for a grid [aligned](/docs/aligned-grids) under another one |
 | `rowStriping` | `boolean` | `true` | Alternating row background |
 | `showColumnBorders` | `boolean` | `false` | Vertical lines between columns |
 | `showHoverHighlight` | `boolean` | `true` | Highlight the row under the cursor |
+| `columnHover` | `boolean` | `false` | Also tint the column under the cursor, header included. Colour: `--eg-column-hover-bg` |
 | `className` | `string` | — | Extra CSS class on the grid container |
 | `style` | `React.CSSProperties` | — | Inline styles on the grid container |
 
@@ -50,10 +51,11 @@ const grid = createGrid<User>({
 | `theme` | `'light' \| 'dark' \| 'auto'` | `'light'` | Color theme (`auto` follows the OS) |
 | `density` | `'compact' \| 'normal' \| 'comfortable'` | `'normal'` | Vertical spacing preset |
 | `rowHeight` | `number` | `40` | Body row height in pixels |
-| `headerHeight` | `number` | `44` | Header row height in pixels |
+| `headerHeight` | `number` | `44` | Header row height in pixels. `0` leaves the header out, for a grid [aligned](/docs/aligned-grids) under another one |
 | `rowStriping` | `boolean` | `true` | Alternating row background |
 | `showColumnBorders` | `boolean` | `false` | Vertical lines between columns |
 | `showHoverHighlight` | `boolean` | `true` | Highlight the row under the cursor |
+| `columnHover` | `boolean` | `false` | Also tint the column under the cursor, header included. Colour: `--eg-column-hover-bg` |
 | `className` | `string` | — | Extra CSS class on the grid container |
 | `style` | `CSSProperties` | — | Inline styles on the grid container |
 
@@ -66,10 +68,11 @@ const grid = createGrid<User>({
 | `theme` | `'light' \| 'dark' \| 'auto'` | `'light'` | Color theme (`auto` follows the OS) |
 | `density` | `'compact' \| 'normal' \| 'comfortable'` | `'normal'` | Vertical spacing preset |
 | `rowHeight` | `number` | `40` | Body row height in pixels |
-| `headerHeight` | `number` | `44` | Header row height in pixels |
+| `headerHeight` | `number` | `44` | Header row height in pixels. `0` leaves the header out, for a grid [aligned](/docs/aligned-grids) under another one |
 | `rowStriping` | `boolean` | `true` | Alternating row background |
 | `showColumnBorders` | `boolean` | `false` | Vertical lines between columns |
 | `showHoverHighlight` | `boolean` | `true` | Highlight the row under the cursor |
+| `columnHover` | `boolean` | `false` | Also tint the column under the cursor, header included. Colour: `--eg-column-hover-bg` |
 | `className` | `string` | — | Extra CSS class on the grid container |
 | `style` | `Partial<CSSStyleDeclaration>` | — | Inline styles on the grid container |
 
@@ -82,10 +85,11 @@ const grid = createGrid<User>({
 | `theme` | `'light' \| 'dark' \| 'auto'` | `'light'` | Color theme (`auto` follows the OS) |
 | `density` | `'compact' \| 'normal' \| 'comfortable'` | `'normal'` | Vertical spacing preset |
 | `rowHeight` | `number` | `40` | Body row height in pixels |
-| `headerHeight` | `number` | `44` | Header row height in pixels |
+| `headerHeight` | `number` | `44` | Header row height in pixels. `0` leaves the header out, for a grid [aligned](/docs/aligned-grids) under another one |
 | `rowStriping` | `boolean` | `true` | Alternating row background |
 | `showColumnBorders` | `boolean` | `false` | Vertical lines between columns |
 | `showHoverHighlight` | `boolean` | `true` | Highlight the row under the cursor |
+| `columnHover` | `boolean` | `false` | Also tint the column under the cursor, header included. Colour: `--eg-column-hover-bg` |
 | `className` | `string` | — | Extra CSS class on the grid container |
 | `style` | `Partial<CSSStyleDeclaration>` | — | Inline styles on the grid container |
 
@@ -98,10 +102,11 @@ const grid = createGrid<User>({
 | `theme` | `'light' \| 'dark' \| 'auto'` | `'light'` | Color theme (`auto` follows the OS) |
 | `density` | `'compact' \| 'normal' \| 'comfortable'` | `'normal'` | Vertical spacing preset |
 | `rowHeight` | `number` | `40` | Body row height in pixels |
-| `headerHeight` | `number` | `44` | Header row height in pixels |
+| `headerHeight` | `number` | `44` | Header row height in pixels. `0` leaves the header out, for a grid [aligned](/docs/aligned-grids) under another one |
 | `rowStriping` | `boolean` | `true` | Alternating row background |
 | `showColumnBorders` | `boolean` | `false` | Vertical lines between columns |
 | `showHoverHighlight` | `boolean` | `true` | Highlight the row under the cursor |
+| `columnHover` | `boolean` | `false` | Also tint the column under the cursor, header included. Colour: `--eg-column-hover-bg` |
 | `className` | `string` | — | Extra CSS class on the grid container |
 | `style` | `Record<string, string \| number>` | — | Inline styles on the grid container, the same shape as a `[style]` binding |
 

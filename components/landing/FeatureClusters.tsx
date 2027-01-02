@@ -3,9 +3,9 @@
 import { useRef, useState } from 'react'
 
 /**
- * The 32 shipped features, six at a time.
+ * The 41 shipped features, one group at a time.
  *
- * They used to render as one 32-card grid — eleven identical rows that nobody
+ * They used to render as one 32-card grid, eleven identical rows that nobody
  * reads to the end. Clustering them means a visitor lands on the part of the
  * grid they were already thinking about, and the section costs one screen
  * instead of three.
@@ -17,13 +17,16 @@ const CLUSTERS: Cluster[] = [
   {
     label: 'Columns',
     features: [
-      { title: 'Resize, reorder, pin, hide', desc: 'Drag a column anywhere, pin it to either edge. The layout survives a reload.', api: 'size · pinned · hidden' },
+      { title: 'Resize, reorder, pin, hide', desc: 'Drag a header to move it, or press Shift+Arrow. Drop it on the pinned area to pin it.', api: 'columnReorder' },
       { title: 'Auto-size to content', desc: 'Widths measured from what actually rendered, not guessed from an average.', api: 'api.autoSizeColumns()' },
       { title: 'Multi-level groups', desc: 'Header bands over related columns, nested as deep as the data needs.', api: 'columns[].children' },
-      { title: 'Column virtualization', desc: '80 columns render the same cell count as 8. The window moves, the DOM does not grow.', api: 'appearance.virtualizeColumns' },
+      { title: 'Column virtualization', desc: '80 columns render the same cell count as 8. The window moves, the DOM does not grow.', api: 'scroll.virtualizeColumns' },
       { title: 'Column menu', desc: 'Sort, pin, hide and autosize from the header itself — no toolbar to build.', api: 'columnMenu.enabled' },
       { title: 'Cell + header renderers', desc: 'Return a real component per cell. Badges, avatars, sparklines — not a string.', api: 'display.cellRenderer' },
       { title: 'Tooltips', desc: 'Cell and header tooltips, with your own content and your own delay.', api: 'display.tooltip' },
+      { title: 'Merged cells', desc: 'Neighbouring rows with the same value show as one tall cell. Editing and copy still work per row.', api: 'display.mergeRows' },
+      { title: 'Generated columns', desc: 'Leave the columns out and get one per field, with readable headers and the right filters.', api: 'generateColumns()' },
+      { title: 'Aligned grids', desc: 'Two grids share widths, order and sideways scroll — a totals grid under the main one.', api: 'alignGrids()' },
     ],
   },
   {
@@ -32,9 +35,9 @@ const CLUSTERS: Cluster[] = [
       { title: 'Row grouping', desc: 'Group by any column, with sum, avg, min, max and count aggregates per group.', api: 'grouping.model' },
       { title: 'Row selection', desc: 'Shift+click a range, Ctrl+click to toggle. The selection survives a sort.', api: 'selection.mode' },
       { title: 'Row auto-height', desc: 'Rows grow to fit wrapped text and still virtualize correctly.', api: 'display.wrap' },
-      { title: 'Detail rows', desc: 'An expandable panel under any row, rendered by you, measured by the grid.', api: 'rowExpansion.render' },
-      { title: 'Row drag', desc: 'Drag to reorder, with a keyboard path that does the same thing.', api: 'rowDrag.enabled' },
-      { title: 'Row numbers', desc: 'An ordinal strip that survives sorting, filtering and pagination.', api: 'rowNumbers.enabled' },
+      { title: 'Detail rows', desc: 'An expandable panel under any row, rendered by you, measured by the grid.', api: 'rowDetail.renderer' },
+      { title: 'Row drag', desc: 'Drag to reorder, with a keyboard path that does the same thing.', api: 'rowDrag: true' },
+      { title: 'Row numbers', desc: 'An ordinal strip that survives sorting, filtering and pagination.', api: 'rowNumbers: true' },
       { title: 'Pinned rows', desc: 'Totals on top or bottom, outside the scroll area, re-totalled on every filter.', api: 'pinnedRows.bottom' },
     ],
   },
@@ -45,12 +48,15 @@ const CLUSTERS: Cluster[] = [
       { title: 'Set filter', desc: 'A searchable checkbox list of the values actually present in the column.', api: "filter: { type: 'set' }" },
       { title: 'Floating filters', desc: 'A filter row under the header — one keystroke to narrow, no menu to open.', api: 'filtering.floatingFilters' },
       { title: 'Global search', desc: 'One query across every searchable column. Debounced, with a match announcement.', api: 'filtering.searchBar' },
+      { title: 'Your own filter UI', desc: 'Put your component in the filter popover. The grid keeps placement, focus and Escape.', api: 'filter.component' },
+      { title: 'External filter', desc: 'A "My tasks" switch or a tab bar of your own, combined with the column filters.', api: 'api.setExternalFilter()' },
     ],
   },
   {
     label: 'Editing',
     features: [
       { title: 'Inline editing', desc: 'Text, number, select, date and textarea editors, with async validation.', api: 'edit.enabled' },
+      { title: 'Undo and redo', desc: 'Ctrl+Z takes back the last cell edit and scrolls to it. Two API calls for your own buttons.', api: 'api.undo()' },
       { title: 'Clipboard copy', desc: 'Copy a cell or the whole selection, as TSV the spreadsheet understands.', api: 'clipboard.enabled' },
     ],
   },
@@ -59,9 +65,12 @@ const CLUSTERS: Cluster[] = [
     features: [
       { title: 'Sorting', desc: 'Single and multi-column, three-state cycle, custom comparators per column.', api: 'sorting.multiSort' },
       { title: 'Pagination', desc: 'Page size picker, page numbers and row count — each one switchable.', api: 'pagination.pageSize' },
+      { title: 'Server-side pagination', desc: 'Load one page at a time. Paging, sorting, filtering and search all ask your server.', api: 'pagination.server' },
       { title: 'Infinite scroll', desc: 'Pages load as the viewport reaches them, from your own data source.', api: 'infiniteScroll.pageSize' },
       { title: 'Batch updates', desc: 'Add, update and remove in one transaction, with no full re-render.', api: 'api.applyTransaction()' },
-      { title: 'CSV export', desc: 'Export everything, the filtered set, or just the selected rows.', api: 'api.exportCsv()' },
+      { title: 'CSV export', desc: 'Export everything, the filtered set, or just the selected rows.', api: 'api.exportCSV()' },
+      { title: 'Printing', desc: 'Every row, not just the ones on screen, with the header repeated on each sheet.', api: 'api.print()' },
+      { title: 'BigInt values', desc: 'Whole numbers past 2^53 sort, filter, edit and total exactly.', api: 'built in' },
       { title: 'Save & restore state', desc: 'Serialize sort, filters, columns and groups. Rehydrate on the next visit.', api: 'api.getState()' },
     ],
   },

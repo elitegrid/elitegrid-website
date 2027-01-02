@@ -14,17 +14,19 @@ Each chapter is self-contained and builds on the previous one. If you are brand 
 | --- | --- |
 | [Getting Started](./01-getting-started.md) | Install, render your first grid, the core concepts |
 | [Modules](./17-modules.md) | Which features are opt-in, and what reaches your bundle |
-| [Columns](./02-columns.md) | Defining columns, width, pinning, visibility |
+| [Columns](./02-columns.md) | Defining columns, width, pinning, reordering, merged cells |
 | [Sorting](./03-sorting.md) | Single & multi-column sort, custom comparators |
-| [Filtering](./04-filtering.md) | Text/number/date/boolean filters, custom filters |
-| [Pagination](./05-pagination.md) | Page size, page controls |
+| [Filtering](./04-filtering.md) | Text/number/date/boolean/set filters, search, your own filter UI |
+| [Pagination](./05-pagination.md) | Page size, page controls, loading pages from a server |
 | [Row Selection](./06-selection.md) | Single/multiple selection, checkboxes |
-| [Inline Editing](./07-editing.md) | Editable cells, validation, editor types |
+| [Inline Editing](./07-editing.md) | Editable cells, validation, editor types, undo and redo |
 | [Formatting Cell Values](./08-formatting-values.md) | Formatters, getters/setters, computed columns |
 | [Row Grouping & Aggregation](./18-grouping.md) | Sections, aggregates, grand totals, sticky headings |
 | [Row Features](./19-row-features.md) | Pinned rows, row numbers, auto-height, detail rows, drag to reorder |
 | [Appearance & Theming](./09-appearance.md) | Theme, density, row height, empty/loading states |
 | [Exporting to CSV](./10-export.md) | Download data as a CSV file |
+| [Printing](./24-printing.md) | Print the whole table, or save it as a PDF |
+| [Aligned Grids](./25-aligned-grids.md) | Two grids with the same columns and sideways scroll |
 | [Menus & Clipboard](./20-menus-and-clipboard.md) | The column menu, right-click menu, and copy to clipboard |
 | [Live & Streaming Data](./21-live-data.md) | Transactions, infinite scroll, cell flash |
 | [Events](./11-events.md) | Reacting to clicks, edits, sorts, selection… |
@@ -251,6 +253,22 @@ Add `@elitegrid/angular/styles.css` to `styles` in `angular.json` once.
 :::
 
 That's a fully sortable, filterable, virtualized grid. [Getting Started](/docs/getting-started) explains each piece, step by step.
+
+---
+
+## Upgrading from 0.3.x to 0.4.0
+
+Your options keep working. Two things to know:
+
+**Three new behaviours are on by default** where editing is on or the module is registered. `AllModules` contains all of them.
+
+| New | Turn it off |
+| --- | --- |
+| [Undo and redo](/docs/editing#undo-and-redo) of cell edits with `Ctrl`/`Cmd`+`Z` | `editing: { enabled: true, undo: false }` |
+| Users can [drag columns](/docs/columns#letting-users-move-columns) into a new order | `columnReorder: false` |
+| `Ctrl`/`Cmd`+`P` [prints the whole table](/docs/printing) | `print: { shortcut: false }` |
+
+**One type changed.** The value of a number filter can now be a `bigint`. If your code calculates with it, write `Number(filter.value)`.
 
 ---
 

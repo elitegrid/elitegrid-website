@@ -47,7 +47,7 @@ const OUT_FILE = path.join(ROOT, 'lib', 'docs-content.json')
 // (app/mcp) answers from one snapshot per release, lib/mcp/docs-<version>.json,
 // and this run writes only the current one. On a new release: bump this, run
 // docs:build, and import the new file in lib/mcp/docs.ts. The old file stays.
-const DOCS_VERSION = '0.3.0'
+const DOCS_VERSION = '0.4.0'
 const MCP_FILE = path.join(ROOT, 'lib', 'mcp', `docs-${DOCS_VERSION}.json`)
 
 // Tab order, and the order sections are emitted in. React first: it is the

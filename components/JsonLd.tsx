@@ -34,8 +34,8 @@ export default function JsonLd() {
             },
             keywords:
               'typescript data grid, react data grid, vue data grid, svelte data grid, angular data grid, grid library, data grid library, react grid library, vue grid library, typescript grid library, elitegrid, elite grid, accessible data grid',
-            softwareVersion: '0.3.0',
-            releaseNotes: 'React, Vue, Svelte, Angular and vanilla JS adapters live on npm. 0.3.0 adds the Svelte 5 and Angular adapters, at parity with React and verified by the same shared test suite. 0.2.0 added modular registration — features arrive as modules you import, so a grid only ships what it registers — plus row grouping with aggregation, column virtualization, cell editors, the set filter, detail rows, clipboard copy, saved state and localization.',
+            softwareVersion: '0.4.0',
+            releaseNotes: 'React, Vue, Svelte, Angular and vanilla JS adapters live on npm. 0.4.0 adds printing, undo and redo, column dragging, merged cells, server-side pagination, custom filter components, generated columns, aligned grids and BigInt values. 0.3.0 added the Svelte 5 and Angular adapters, at parity with React and verified by the same shared test suite. 0.2.0 added modular registration — features arrive as modules you import, so a grid only ships what it registers — plus row grouping with aggregation, column virtualization, cell editors, the set filter, detail rows, clipboard copy, saved state and localization.',
             featureList: [
               'Grouped namespaced config API',
               'React, Vue, Svelte, Angular and vanilla JS adapters',
@@ -61,6 +61,12 @@ export default function JsonLd() {
               'Grid state save and restore',
               'Localization',
               'Column resize, reorder, and pin',
+              'Undo and redo for cell edits',
+              'Server-side pagination',
+              'Printing',
+              'Merged cells',
+              'Custom filter components',
+              'Aligned grids',
               'Light, dark, and auto themes',
             ],
             isAccessibleForFree: true,

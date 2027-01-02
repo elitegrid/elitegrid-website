@@ -285,6 +285,7 @@ api.deleteRows(ids)            // delete many rows in a single pass (fast)
 ### Columns
 
 ```ts
+api.setColumns(columns)        // replace the columns, or pass (current) => next
 api.setColumnVisible(id, visible)
 api.setColumnWidth(id, width)
 api.setColumnPinned(id, 'left' | 'right' | null)
@@ -310,7 +311,8 @@ api.setFilterModel(model)
 api.getFilterModel()
 api.setColumnFilter(columnId, filter)
 api.clearColumnFilter(columnId)
-api.clearFilters()
+api.clearFilters()             // column filters only
+api.setExternalFilter(fn)      // your own (row) => boolean rule; null removes it
 ```
 
 ### Selection
@@ -333,6 +335,10 @@ api.startEditing(rowId, columnId)
 api.stopEditing(save?)         // true = save, false = discard
 api.isEditing()                // → boolean
 api.getEditingCell()           // → { rowId, columnId, rowIndex, columnIndex } | null
+api.undo()                     // → false when there was nothing to undo
+api.redo()
+api.canUndo()                  // → boolean
+api.canRedo()
 ```
 
 ### Pagination
@@ -355,10 +361,11 @@ api.scrollToColumn(columnId)
 api.scrollToCell(rowId, columnId)
 ```
 
-### Export
+### Export and print
 
 ```ts
 api.exportCSV(options?)         // see Exporting to CSV
+api.print(options?)             // see Printing
 ```
 
 ### Lifecycle

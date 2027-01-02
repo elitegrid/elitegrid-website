@@ -214,4 +214,4 @@ If names or text with accents (`é`, `ü`, `ñ`…) show up as garbled symbols a
 
 ---
 
-Next: [Menus & Clipboard](/docs/menus-and-clipboard)
+Next: [Printing](/docs/printing)

@@ -56,11 +56,12 @@ When `getRows` runs depends on how the grid is set up:
 | Setup | `getRows` is called |
 | --- | --- |
 | `dataSource` alone, or with pagination | Once on mount, and again on `api.refreshData()`. Changing page, sort or filter does **not** call it — the grid pages, sorts and filters the rows it already holds. |
+| `dataSource` + `pagination: { enabled: true, server: true }` | For each page the user opens, and again from page 1 whenever the page size, sort, filter or search changes. See [Server-side pagination](/docs/pagination#server-side-pagination). |
 | `dataSource` + `InfiniteScrollModule` | Once per block as the user scrolls near the end, and again from the first block whenever the sort, filter or search changes. See [Live & Streaming Data](/docs/live-data). |
 
-So for a dataset too big to download at once, use infinite scroll. A paginated `dataSource` grid loads one result set and pages through it in the browser; there is no server-side row model that fetches page 2 when the user clicks Next.
+So for a dataset too big to download at once, pick one of the last two: server-side pagination for page-by-page navigation, infinite scroll for one long list.
 
-> The grid always sorts and filters the rows it holds, and there is no mode that turns that off. Honouring `sortModel` and `filterModel` in `getRows` decides **which rows** come back; with infinite scroll it is what keeps the next block consistent with the ones already loaded.
+> **Who sorts and filters?** With `server: true` your server does, and the grid shows its rows exactly as they arrive. In the other setups the grid sorts and filters the rows it holds. With infinite scroll, honour `sortModel` and `filterModel` in `getRows` too, or the next block will not match the ones already loaded.
 
 > **`async` and `Promise` (used below).** Fetching from a server takes time, so `getRows` is marked `async` and returns a `Promise` — a placeholder for "a value that will arrive later". The `await` keyword pauses inside the function until the network response comes back. The grid shows its loading overlay (see [Appearance & Theming](/docs/appearance#loading-state)) while it waits.
 
@@ -101,13 +102,14 @@ The parameters your `getRows` receives:
 | `pageSize` | `number` | Rows per block |
 | `sortModel` | array | Current sort columns/directions |
 | `filterModel` | object | Current filters |
+| `search` | `string` | The global search text, `''` when there is none |
 
 What you return:
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `rows` | `TData[]` | The rows for this request |
-| `totalCount` | `number` | Total rows on the server (infinite scroll uses it to know when to stop) |
+| `totalCount` | `number` | Total rows on the server. Server-side pagination counts its pages from it, and infinite scroll uses it to know when to stop |
 
 To re-fetch (e.g. after an external change), call `api.refreshData()`.
 

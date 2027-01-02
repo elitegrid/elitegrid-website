@@ -16,9 +16,20 @@ EliteGrid is built to work with keyboards and screen readers out of the box. The
 ## Keyboard navigation (free, always on)
 
 - **Arrow keys** — move the focused cell
+- **Page Up** / **Page Down** — move one screen of rows, in the same column
+- **Home** / **End** — first / last cell in the row
+- **Ctrl+Home** / **Ctrl+End** — first / last cell in the grid
 - **Tab** — move focus (and, while editing, jump to the next editable cell)
-- **Enter** — save an edit
+- **Enter** — open the editor on the focused cell; while editing, save
 - **Escape** — cancel an edit
+
+These come with their feature:
+
+- **Enter** or **Space** on a header — sort by that column
+- **Shift+Left** / **Shift+Right** on a header — [move that column](/docs/columns#letting-users-move-columns)
+- **Ctrl/Cmd+Z**, **Ctrl/Cmd+Shift+Z** or **Ctrl+Y** — [undo and redo](/docs/editing#undo-and-redo) a cell edit
+- **Ctrl/Cmd+C** — [copy](/docs/menus-and-clipboard#clipboard-copy) the selected rows or the focused cell
+- **Ctrl/Cmd+P** — [print](/docs/printing) the whole table
 
 ---
 

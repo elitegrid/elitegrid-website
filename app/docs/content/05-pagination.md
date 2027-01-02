@@ -47,6 +47,7 @@ These go in the `pagination` group:
 | `showPageSizeSelector` | `boolean` | `true` | Show the "rows per page" dropdown |
 | `showRowCount` | `boolean` | `true` | Show "1–25 of 100" text |
 | `showPageNumbers` | `boolean` | `true` | Show numbered page buttons |
+| `server` | `boolean` | `false` | Load one page at a time from your `dataSource`. See [Server-side pagination](#server-side-pagination) |
 
 ```ts
 pagination: {
@@ -131,6 +132,65 @@ const grid = createGrid<User>({
   },
 })
 ```
+
+---
+
+## Server-side pagination
+
+When the table is too big to download, load one page at a time. Give the grid a `dataSource` and set `server: true`:
+
+```ts
+import { createGrid, AllModules } from '@elitegrid/__FW__'
+
+const grid = createGrid<Person>({
+  modules: [AllModules],
+  columns,
+  dataSource: {
+    async getRows({ page, pageSize, sortModel, filterModel, search }) {
+      const res = await fetch('/api/people', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ page, pageSize, sortModel, filterModel, search }),
+      })
+      if (!res.ok) throw new Error(res.statusText)
+      return res.json() // { rows: [this page's rows], totalCount: 10000 }
+    },
+  },
+  pagination: { enabled: true, pageSize: 25, server: true },
+})
+```
+
+Return **only that page's rows**, already sorted and filtered, and the size of the whole result in `totalCount`. The page bar counts from `totalCount`.
+
+| The user | The grid calls `getRows` for |
+| --- | --- |
+| Turns the page | That page |
+| Changes the page size, the sort, a filter or the search | Page 1 |
+
+Several changes at once make one call, and an answer that arrives too late is ignored. If a call fails, the grid shows its [error state](/docs/appearance#error-state), and `api.refreshData()` tries again.
+
+> **Without `server: true`, `getRows` loads every row once** and the grid pages through them in the browser. That is the right choice for a few thousand rows.
+
+### Selecting rows across pages
+
+Selected rows stay selected when the user changes page, and the header checkbox selects the current page. The browser no longer has the rows from other pages, so read their ids:
+
+```ts
+api.getSelectedIds()  // every selected row, on any page
+api.getSelectedRows() // only the ones on the current page
+```
+
+### What needs every row
+
+The browser holds one page, so some features cannot work on the whole table. Each one warns in the console during development.
+
+| Feature | With `server: true` |
+| --- | --- |
+| [Row grouping and totals](/docs/grouping) | Off |
+| [External filter](/docs/filtering#filtering-from-outside-the-grid) and row dragging | Off |
+| [Set filter](/docs/filtering#the-set-filter--a-checkbox-list-of-values) | Works, but you must give it the list in `filter.values` |
+| [Export](/docs/export) and [print](/docs/printing) | Contain the loaded page only |
+| Editing, undo, copy, pinned rows, saved state | Work. Undo history is cleared when a page loads |
 
 ---
 

@@ -50,7 +50,7 @@ A plain-English dictionary of every term used in this manual. Skim it once, then
 
 **Dispose function** The function `mount()` returns. Calling it removes the grid's DOM and view listeners; pass `{ destroyOnDispose: true }` to `mount()` if you also want it to tear down the engine itself. (See [The Grid API](/docs/grid-api#cleaning-up).)
 
-**`buildGridAPI(grid)`** Builds a [Grid API](#grid-api) object directly from a `GridInstance`, synchronously, any time — the alternative to waiting for `onReady`. (See [The Grid API](/docs/grid-api).)
+**`buildGridAPI(grid)`** Builds a [Grid API](/docs/grid-api) object directly from a `GridInstance`, synchronously, any time — the alternative to waiting for `onReady`. (See [The Grid API](/docs/grid-api).)
 
 **Grid API** The "remote control" object full of methods (`api.setPage()`, `api.exportCSV()`, …) for driving the grid from your own code. Get it via `buildGridAPI(grid)` or the `onReady` event. (See [The Grid API](/docs/grid-api).)
 
@@ -140,7 +140,7 @@ A plain-English dictionary of every term used in this manual. Skim it once, then
 
 **Buffer (`scroll.bufferSize`)** Extra rows rendered just outside the viewport so scrolling doesn't flash blank.
 
-**`dataSource`** An object with a `getRows` method used instead of `data` when rows are too large to load at once. `getRows` runs on mount and on `refreshData()`; with `InfiniteScrollModule` it also runs once per block as the user scrolls. (See [Performance & Large Data](/docs/performance#server-side-data-with-datasource).)
+**`dataSource`** An object with a `getRows` method used instead of `data` when rows are too large to load at once. `getRows` runs on mount and on `refreshData()`; with `pagination.server` it also runs once per page, and with `InfiniteScrollModule` once per block as the user scrolls. (See [Performance & Large Data](/docs/performance#server-side-data-with-datasource).)
 
 **Announcement** A short spoken message pushed to a screen reader when something changes ("Sorted by name, ascending"). Configurable and translatable. (See [Accessibility](/docs/accessibility).)
 

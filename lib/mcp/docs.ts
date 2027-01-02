@@ -1,4 +1,5 @@
 import v0_3_0 from './docs-0.3.0.json'
+import v0_4_0 from './docs-0.4.0.json'
 import { SITE_URL } from '../seo'
 
 /**
@@ -26,7 +27,7 @@ interface Section {
 }
 
 /** Newest first: the first one answers when no version matches. */
-const SNAPSHOTS = [v0_3_0] as Snapshot[]
+const SNAPSHOTS = [v0_4_0, v0_3_0] as Snapshot[]
 const LATEST = SNAPSHOTS[0]
 
 // --- version ----------------------------------------------------------------

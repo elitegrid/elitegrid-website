@@ -56,14 +56,22 @@ const QUESTIONS = [
   ['translate the text to another language', 'localization-and-state', ''],
   ['right click context menu', 'menus-and-clipboard', ''],
   ['expand a row to show details', 'row-features', ''],
+  ['print the whole table', 'printing', ''],
+  ['undo an edit', 'editing', 'Undo and redo'],
+  ['load one page at a time from the server', 'pagination', 'Server-side pagination'],
+  ['merge cells with the same value', 'columns', ''],
+  ['let users drag columns to reorder them', 'columns', 'Letting users move columns'],
+  ['keep two grids aligned', 'aligned-grids', ''],
+  ['filter rows from a switch outside the grid', 'filtering', 'Filtering from outside the grid'],
+  ['add a column to an existing grid', 'columns', ''],
 ]
 for (const [query, page, section] of QUESTIONS) {
-  const { text } = await call('search_docs', { query, framework: 'react', version: '0.3.0' })
+  const { text } = await call('search_docs', { query, framework: 'react', version: '0.4.0' })
   check(`search "${query}" finds ${page} / ${section || '(any)'}`, text.includes(`page: ${page} | section: ${section}`), text)
 }
 check('search with no match lists the pages', (await call('search_docs', { query: 'zzzqqq', framework: 'react' })).text.includes('- sorting:'))
 
-check('a feature the release lacks is reported', (await call('search_docs', { query: 'sparkline columns', framework: 'react', version: '0.3.0' })).text.includes('docs at all: sparkline.'))
+check('a feature the release lacks is reported', (await call('search_docs', { query: 'sparkline columns', framework: 'react', version: '0.4.0' })).text.includes('docs at all: sparkline.'))
 check('a found query reports nothing missing', !(await call('search_docs', { query: 'disable sorting on one column', framework: 'react' })).text.includes('docs at all'))
 check('a code-only section still has an extract', /section: Disable sorting for one column\n {2}\S/.test((await call('search_docs', { query: 'disable sorting on one column', framework: 'react' })).text))
 
@@ -92,8 +100,9 @@ for (const topic of ['sorting', 'filtering', 'pagination', 'selection', 'editing
 
 // --- versions ---
 const versioned = async (version) => (await call('search_docs', { query: 'sorting', framework: 'react', version })).text
-check('same version: no warning', !(await versioned('0.3.0')).includes('WARNING'))
-check('patch release and range: no warning', !(await versioned('^0.3.4')).includes('WARNING'))
+check('same version: no warning', !(await versioned('0.4.0')).includes('WARNING'))
+check('patch release and range: no warning', !(await versioned('^0.4.4')).includes('WARNING'))
+check('0.3.x gets its own docs', (await versioned('0.3.0')).includes('for EliteGrid 0.3.0.'))
 check('no version: says which it is for', /for EliteGrid \d+\.\d+\.\d+, the latest release/.test(await versioned(undefined)))
 const old = await versioned('0.1.1')
 check('0.1.x: warns and gives the module upgrade', old.includes('WARNING') && old.includes('modules: [AllModules]'), old)

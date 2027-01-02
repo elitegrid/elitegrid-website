@@ -27,6 +27,7 @@ These go in the `filtering` group:
 | `filterIcon` | `ReactNode` | — | Replace the default funnel icon |
 | `activeFilterIcon` | `ReactNode` | — | Icon shown when a filter is active |
 | `popoverPlacement` | `'bottom' \| 'top' \| 'auto'` | `'auto'` | Where the popover opens |
+| `externalFilter` | `(row) => boolean` | — | [Filter from outside the grid](#filtering-from-outside-the-grid) |
 
 :::
 
@@ -41,6 +42,7 @@ These go in the `filtering` group:
 | `filterIcon` | `VNode` | — | Replace the default funnel icon |
 | `activeFilterIcon` | `VNode` | — | Icon shown when a filter is active |
 | `popoverPlacement` | `'bottom' \| 'top' \| 'auto'` | `'auto'` | Where the popover opens |
+| `externalFilter` | `(row) => boolean` | — | [Filter from outside the grid](#filtering-from-outside-the-grid) |
 
 :::
 
@@ -55,6 +57,7 @@ These go in the `filtering` group:
 | `filterIcon` | `HTMLElement \| string` | — | Replace the default funnel icon |
 | `activeFilterIcon` | `HTMLElement \| string` | — | Icon shown when a filter is active |
 | `popoverPlacement` | `'bottom' \| 'top' \| 'auto'` | `'auto'` | Where the popover opens |
+| `externalFilter` | `(row) => boolean` | — | [Filter from outside the grid](#filtering-from-outside-the-grid) |
 
 :::
 
@@ -69,6 +72,7 @@ These go in the `filtering` group:
 | `filterIcon` | `SvelteNode` | — | Replace the default funnel icon: a string, a snippet, a component or an `HTMLElement` |
 | `activeFilterIcon` | `SvelteNode` | — | Icon shown when a filter is active |
 | `popoverPlacement` | `'bottom' \| 'top' \| 'auto'` | `'auto'` | Where the popover opens |
+| `externalFilter` | `(row) => boolean` | — | [Filter from outside the grid](#filtering-from-outside-the-grid) |
 
 :::
 
@@ -83,6 +87,7 @@ These go in the `filtering` group:
 | `filterIcon` | `GridContent` | — | Replace the default funnel icon: a string, a standalone component class or an `<ng-template>` |
 | `activeFilterIcon` | `GridContent` | — | Icon shown when a filter is active |
 | `popoverPlacement` | `'bottom' \| 'top' \| 'auto'` | `'auto'` | Where the popover opens |
+| `externalFilter` | `(row) => boolean` | — | [Filter from outside the grid](#filtering-from-outside-the-grid) |
 
 :::
 
@@ -121,8 +126,9 @@ The **most important** filter setting is `type`, because it changes which operat
 | Property | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `enabled` | `boolean` | inherits grid | Allow filtering this column |
-| `type` | `'text' \| 'number' \| 'date' \| 'boolean'` | `'text'` | Which filter UI/operators to use |
+| `type` | `'text' \| 'number' \| 'date' \| 'boolean' \| 'set'` | `'text'` | Which filter UI/operators to use |
 | `customFilter` | `(value, row) => boolean` | — | Your own match logic |
+| `component` | your component | — | [Your own filter UI](#your-own-filter-ui) in the popover |
 
 ```ts
 columns: [
@@ -167,6 +173,227 @@ Example — a "VIP" column that matches when salary is high **and** the user is 
   },
 }
 ```
+
+---
+
+## Filtering from outside the grid
+
+Sometimes the control is yours: a "My tasks" switch, a tab bar, a sidebar of checkboxes. Give the grid the rule:
+
+```ts
+api.setExternalFilter((row) => row.owner === currentUser) // on
+api.setExternalFilter(null)                                // off
+```
+
+A row must pass this rule **and** the column filters **and** the search. To start with one already on:
+
+```ts
+filtering: { externalFilter: (row) => row.owner === currentUser }
+```
+
+If the rule reads a value that has changed since, call `setExternalFilter()` again to run it again.
+
+> **It belongs to your app, not to the user's filters.** `clearFilters()` leaves it on, `getFilterModel()` does not include it, and [saved state](/docs/localization-and-state#grid-state) does not store it. Otherwise "Clear filters" would undo a switch that still looks on.
+
+It needs `FilterModule`, and it is ignored with [server-side pagination](/docs/pagination#server-side-pagination), because a function cannot be sent to a server.
+
+---
+
+## Your own filter UI
+
+`customFilter` changes how rows *match*. `filter.component` changes what the user *sees*: your component replaces the inside of the filter popover. The grid still places the popover, moves focus into it, and closes it on Escape or an outside click.
+
+The easiest way is to produce a **built-in filter**. Then you write no matching code at all. This one offers two buttons and hands back a [set filter](#the-set-filter--a-checkbox-list-of-values):
+
+::: react
+
+```tsx
+import type { FilterComponentParams } from '@elitegrid/react'
+
+function StatusFilter({ onChange, apply }: FilterComponentParams) {
+  const pick = (status: string) => {
+    onChange({ type: 'set', operator: 'in', values: [status] })
+    apply()
+  }
+  return (
+    <div>
+      <button onClick={() => pick('Open')}>Open</button>
+      <button onClick={() => pick('Closed')}>Closed</button>
+    </div>
+  )
+}
+
+// in your columns:
+{ field: 'status', header: 'Status', filter: { component: StatusFilter, buttons: false } }
+```
+
+:::
+
+::: vue
+
+```vue
+<!-- StatusFilter.vue -->
+<script setup lang="ts">
+import type { FilterComponentParams } from '@elitegrid/vue'
+
+const props = defineProps<{
+  onChange: FilterComponentParams['onChange']
+  apply: FilterComponentParams['apply']
+}>()
+
+function pick(status: string) {
+  props.onChange({ type: 'set', operator: 'in', values: [status] })
+  props.apply()
+}
+</script>
+
+<template>
+  <button @click="pick('Open')">Open</button>
+  <button @click="pick('Closed')">Closed</button>
+</template>
+```
+
+```ts
+import StatusFilter from './StatusFilter.vue'
+
+// in your columns:
+{ field: 'status', header: 'Status', filter: { component: StatusFilter, buttons: false } }
+```
+
+:::
+
+::: svelte
+
+```svelte
+<!-- StatusFilter.svelte -->
+<script lang="ts">
+  import type { FilterComponentParams } from '@elitegrid/svelte'
+
+  let { onChange, apply }: FilterComponentParams = $props()
+
+  function pick(status: string) {
+    onChange({ type: 'set', operator: 'in', values: [status] })
+    apply()
+  }
+</script>
+
+<button onclick={() => pick('Open')}>Open</button>
+<button onclick={() => pick('Closed')}>Closed</button>
+```
+
+```ts
+import StatusFilter from './StatusFilter.svelte'
+
+// in your columns:
+{ field: 'status', header: 'Status', filter: { component: StatusFilter, buttons: false } }
+```
+
+:::
+
+::: angular
+
+```ts
+import { Component, Input } from '@angular/core'
+import type { FilterComponentParams } from '@elitegrid/angular'
+
+@Component({
+  selector: 'app-status-filter',
+  standalone: true,
+  template: `
+    <button (click)="pick('Open')">Open</button>
+    <button (click)="pick('Closed')">Closed</button>
+  `,
+})
+export class StatusFilter {
+  // Declare only the inputs you use; the grid passes just those.
+  @Input() onChange!: FilterComponentParams['onChange']
+  @Input() apply!: FilterComponentParams['apply']
+
+  pick(status: string) {
+    this.onChange({ type: 'set', operator: 'in', values: [status] })
+    this.apply()
+  }
+}
+
+// in your columns:
+{ field: 'status', header: 'Status', filter: { component: StatusFilter, buttons: false } }
+```
+
+:::
+
+::: vanilla
+
+```ts
+import type { FilterComponentParams } from '@elitegrid/vanilla'
+
+function StatusFilter({ onChange, apply }: FilterComponentParams) {
+  const el = document.createElement('div')
+  for (const status of ['Open', 'Closed']) {
+    const button = document.createElement('button')
+    button.textContent = status
+    button.onclick = () => {
+      onChange({ type: 'set', operator: 'in', values: [status] })
+      apply()
+    }
+    el.append(button)
+  }
+  return { el } // add destroy() if you have something to clean up
+}
+
+// in your columns:
+{ field: 'status', header: 'Status', filter: { component: StatusFilter, buttons: false } }
+```
+
+:::
+
+### What the component receives
+
+| Name | Meaning |
+| --- | --- |
+| `filter` | The filter that is applied now, or `null`. Read it to fill in your UI |
+| `onChange(filter)` | Stage a filter. Nothing happens until it is applied. `null` means "no filter" |
+| `apply()` | Apply what was staged, and close |
+| `clear()` | Remove this column's filter, and close |
+| `close()` | Close without applying |
+| `getColumnValues()` | A promise of the column's distinct values, for an autocomplete or a list |
+| `columnId`, `filterType` | Which column this is, and its `filter.type` |
+
+Two more settings sit beside `component`:
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `filter.buttons` | `true` | Show the Apply and Clear buttons under your component. Turn them off when a click applies at once, as above |
+| `filter.popoverWidth` | `260` | The popover's width in pixels |
+
+> Draw any dropdown of your own **inside** the component. One that you attach to `<body>` counts as an outside click and closes the popover.
+
+### A rule the built-in filters can't express
+
+Hand back `{ type: 'custom', model }` with any JSON you like as the `model`, and use `defineFilter()` to join the component to its rule:
+
+```ts
+import { defineFilter } from '@elitegrid/__FW__'
+
+type Due = { days: number }
+
+// DueFilter is your component. It calls:
+//   onChange({ type: 'custom', model: { days: 7 } })
+
+const dueColumn = {
+  field: 'due',
+  header: 'Due',
+  filter: defineFilter<Due>({
+    component: DueFilter,
+    // true keeps the row
+    matches: (model, value) =>
+      new Date(value as string).getTime() < Date.now() + model.days * 86_400_000,
+    // the text shown in the filter row under the header
+    describe: (model) => `Next ${model.days} days`,
+  }),
+}
+```
+
+`defineFilter()` checks all three against the same `Due` type. If the component saves one shape and `matches` reads another, your code does not compile.
 
 ---
 

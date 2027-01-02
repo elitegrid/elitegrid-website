@@ -314,7 +314,7 @@ grouping: {
 ```ts
 grouping: {
   model: ['region'],
-  // Return a string: in 0.3.0 a component returned here gets no inputs
+  // Return a string: in 0.4.0 a component returned here gets no inputs
   collapsedPreview: ({ leafRows, share }) =>
     `${leafRows.slice(0, 5).map((r) => r.owner).join(', ')}${share < 0.1 ? ' (small)' : ''}`,
 }
@@ -426,7 +426,7 @@ export class GroupHeading {
 // In the grid options:
 grouping: {
   model: ['region'],
-  // 0.3.0 types this slot as a function; the Angular adapter renders a component
+  // 0.4.0 types this slot as a function; the Angular adapter renders a component
   cellRenderer: GroupHeading as never,
 }
 ```

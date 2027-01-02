@@ -76,8 +76,9 @@ const grid = createGrid<User>({
 | Event | Signature | Fires when |
 | --- | --- | --- |
 | `onEditStart` | `(rowId, field) => void` | An editor opens |
-| `onEditCommit` | `(rowId, field, value) => void` | An edit is saved |
+| `onEditCommit` | `(rowId, field, value, source?) => void` | An edit is saved, undone or redone. `source` is `'undo'` or `'redo'` for those two |
 | `onEditCancel` | `(rowId, field) => void` | An edit is cancelled |
+| `onEditHistoryChange` | `({ canUndo, canRedo }) => void` | Undo or redo becomes available or unavailable |
 
 ### Feature state changes
 
@@ -93,7 +94,7 @@ const grid = createGrid<User>({
 | Event | Signature | Fires when |
 | --- | --- | --- |
 | `onColumnResize` | `(columnId, width) => void` | A column is resized by dragging |
-| `onColumnReorder` | `(columnIds) => void` | Columns are reordered |
+| `onColumnReorder` | `(columnIds) => void` | Columns are reordered, by the user or by `api.moveColumn()` |
 | `onColumnVisibilityChange` | `(columnId, visible) => void` | A column is shown/hidden |
 
 ### Data mutations

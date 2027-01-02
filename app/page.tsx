@@ -152,7 +152,7 @@ const devFeatures = [
         <path d="M6.5 7h5M6.5 10h3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
       </svg>
     ),
-    desc: '23 chapters with every example in React, Vue, Svelte, Angular and vanilla JS, written so a junior developer can integrate from docs alone — no AI assist, no Stack Overflow, no tribal knowledge. Documentation as a first-class feature.',
+    desc: '25 chapters with every example in React, Vue, Svelte, Angular and vanilla JS, written so a junior developer can integrate from docs alone — no AI assist, no Stack Overflow, no tribal knowledge. Documentation as a first-class feature.',
   },
   {
     num: '06',
@@ -167,16 +167,16 @@ const devFeatures = [
 ]
 
 
-// The rail reads as npm releases, not internal milestones: 0.1.0 through
-// 0.3.0 are out. The features in `landingOnNpm` shipped with 0.2.0 on
-// 2026-10-12; 0.3.0 (2026-12-20) added the Svelte and Angular adapters.
-// The latest release is `active` so the eye lands on it. No version after
-// 0.3.0 is named here until one is actually planned.
+// The rail reads as npm releases, not internal milestones. The latest release
+// is `active` so the eye lands on it, and no later version is named here until
+// one is actually planned. Keep it at six entries: the grid has six columns and
+// the line's gradient stops are placed for the fourth being active, which is
+// why 0.1.0 and 0.1.1 share one.
 const releases = [
-  { version: '0.1.0', state: 'on npm', summary: 'Core engine, React, Vue and vanilla adapters', kind: 'done' },
-  { version: '0.1.1', state: 'on npm', summary: 'Parity fixes across the three adapters', kind: 'done' },
+  { version: '0.1.x', state: 'on npm', summary: 'Core engine, React, Vue and vanilla adapters', kind: 'done' },
   { version: '0.2.0', state: 'on npm', summary: 'Modular registration plus 32 features', kind: 'done' },
-  { version: '0.3.0', state: 'on npm', summary: 'Svelte and Angular adapters', kind: 'active' },
+  { version: '0.3.0', state: 'on npm', summary: 'Svelte and Angular adapters', kind: 'done' },
+  { version: '0.4.0', state: 'on npm', summary: 'Printing, undo, column dragging, server-side pagination', kind: 'active' },
   { version: 'next', state: 'coming soon', summary: 'EliteGrid Pro: range selection and fill handle, paste, master/detail, tool panels, styled Excel export', kind: 'planned' },
   { version: 'later', state: 'backlog', summary: 'Tree data, opt-in XLSX export', kind: 'planned' },
 ] as const
@@ -205,28 +205,29 @@ const railStyle = {
 const landingOnNpm = [
   'React, Vue, Svelte 5, Angular 18+ and vanilla JS adapters',
   'Modular core — 16 plugins, eight mandatory',
-  'Cell and header renderers, five cell editors',
-  'Column virtualization and auto-size',
+  'Cell and header renderers, cell editors with undo and redo',
+  'Column dragging, auto-size, virtualization, merged cells',
   'Row grouping with sum / avg / min / max / count',
-  'Set filter, floating filters, global search',
+  'Set filter, floating filters, global search, your own filter UI',
   'Column menu, context menu, clipboard copy',
   'Detail rows, row drag, pinned rows, row numbers',
-  'Infinite scroll, batch transactions, saved state, i18n',
+  'Server-side pagination, infinite scroll, batch transactions',
+  'Printing, CSV export, saved state, i18n',
 ]
 
 const nextUp: { label: string; when: string; title: string; desc: string; code?: string; accent: boolean }[] = [
   {
     label: 'Just shipped',
-    when: 'December 2026',
-    title: '0.3.0 — Svelte and Angular adapters',
-    desc: 'Two more first-class adapters on the same engine: a native Svelte 5 port built on runes, and standalone OnPush Angular components that render through signals, with or without zone.js. Same options, same GridAPI, same shared parity suite. Svelte needs 5.57 or later, Angular 18 or later.',
+    when: 'January 2027',
+    title: '0.4.0 — printing, undo and column dragging',
+    desc: 'Print the whole table, undo an edit, drag columns into a new order, merge equal cells, load one page at a time from your server, and put your own component in a filter. Existing options keep working. With every module registered, undo, column dragging and printing on Ctrl+P are on by default, and each has an off switch.',
     accent: true,
   },
   {
     label: 'Before that',
-    when: 'October 2026',
-    title: '0.2.0 — modules, and everything on the left',
-    desc: 'Features arrive as modules you import, so a grid only ships what it registers. That is a breaking change from 0.1.x, and the upgrade is one line:',
+    when: 'December 2026',
+    title: '0.3.0 — Svelte and Angular adapters',
+    desc: 'Two more first-class adapters on the same engine: a native Svelte 5 port built on runes, and standalone OnPush Angular components that render through signals, with or without zone.js. Coming from 0.1.x? Features are modules since 0.2.0, and the upgrade is one line:',
     code: 'modules: [AllModules]',
     accent: false,
   },
@@ -293,7 +294,7 @@ export default function Home() {
             </h1>
 
             <p className="text-[clamp(15px,1.7vw,18px)] text-[#525252] dark:text-[#7a8399] max-w-[620px] mx-auto leading-[1.68] mb-8">
-              Row grouping, column virtualization, cell editors and 29 more features — behind a config API that reads like English, in React, Vue, Svelte, Angular and plain JavaScript.
+              Row grouping, column virtualization, cell editors and 38 more features — behind a config API that reads like English, in React, Vue, Svelte, Angular and plain JavaScript.
             </p>
 
             <div className="flex gap-3 flex-wrap justify-center">
@@ -317,7 +318,7 @@ export default function Home() {
                 left column's width. */}
             <div className="flex flex-wrap justify-center items-center gap-x-6 gap-y-3 mt-9 text-[13px] text-[#525252] dark:text-[#7a8399]">
               <span className="inline-flex items-center gap-1.5">
-                <span className="font-heading font-extrabold text-[17px] leading-none tracking-[-0.02em] text-[#18181b] dark:text-[#edf0fa]">96 kB</span>
+                <span className="font-heading font-extrabold text-[17px] leading-none tracking-[-0.02em] text-[#18181b] dark:text-[#edf0fa]">110 kB</span>
                 every module, gzipped
               </span>
               <span className="w-px h-3.5 bg-black/[0.14] dark:bg-white/[0.14]" />
@@ -563,7 +564,7 @@ export default function Home() {
             <div>
               <span className={badgeLabel}>Roadmap</span>
               <h2 className="font-heading font-extrabold text-[clamp(28px,4vw,52px)] tracking-[-0.03em] leading-[1.05]">
-                Four releases out.<br />Five adapters on npm.
+                Five releases out.<br />Five adapters on npm.
               </h2>
             </div>
             <p className="text-[16px] text-[#525252] dark:text-[#7a8399] max-w-[320px] leading-[1.7]">
@@ -572,7 +573,7 @@ export default function Home() {
           </div>
         </Reveal>
         {/* The rail. Green up to what is published, purple on the latest
-            release, so the eye lands on 0.3.0 rather than on a wall of
+            release, so the eye lands on it rather than on a wall of
             identical cards, then fading purple into the backlog. */}
         <Reveal>
           <ol className="relative grid grid-cols-2 min-[900px]:grid-cols-6 gap-x-4 gap-y-8 list-none p-0 mb-12">
@@ -611,8 +612,8 @@ export default function Home() {
         <div className="grid grid-cols-1 min-[900px]:grid-cols-[0.95fr_1.25fr] gap-6">
           <Reveal className="h-full">
             <section className={`${cardBase} rounded-[16px] p-6 h-full`}>
-              <h3 className="font-heading font-bold text-[16px] mb-1">On npm now, in 0.3.0</h3>
-              <p className="font-code text-[11.5px] text-[#16a34a] mb-4">32 features · 5 adapters</p>
+              <h3 className="font-heading font-bold text-[16px] mb-1">On npm now, in 0.4.0</h3>
+              <p className="font-code text-[11.5px] text-[#16a34a] mb-4">41 features · 5 adapters</p>
               <ul className="flex flex-col gap-2.5 list-none p-0 m-0">
                 {landingOnNpm.map(item => (
                   <li key={item} className="flex items-start gap-2.5 text-[13.5px] leading-[1.5] text-[#525252] dark:text-[#7a8399]">
@@ -770,7 +771,7 @@ export default function Home() {
             <Link href="/docs" className="text-[#5b21b6] dark:text-[#7c3aed] font-medium">
               documentation
             </Link>
-            {' '}— 23 chapters, each with code for all five frameworks.
+            {' '}— 25 chapters, each with code for all five frameworks.
           </p>
         </Reveal>
       </section>

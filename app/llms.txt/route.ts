@@ -11,7 +11,7 @@ import { SITE_URL } from '@/lib/seo'
  * OpenAI, Anthropic and Google does not mention llms.txt, and Google has
  * said it ignores it; adoption across the top 1,000 sites sits under 10%.
  * No citation lift has been demonstrated. It is here because this site is
- * 23 documentation chapters deep and the file costs nothing to GENERATE —
+ * 25 documentation chapters deep and the file costs nothing to GENERATE —
  * it is built from the same index that renders the docs, so it
  * cannot drift the way a hand-written copy would. If it turns out to be
  * worthless, deleting it costs one file.
@@ -33,7 +33,7 @@ export function GET() {
     '',
     'Key facts, each measured rather than asserted:',
     '',
-    '- 96 kB gzipped with every module registered; 69 kB with none (React adapter).',
+    '- 110 kB gzipped with every module registered; 77 kB with none (React adapter).',
     '- Zero runtime dependencies.',
     '- Sorting 100,000 rows takes about 35 ms in benchmark conditions.',
     '- Rows and columns are both virtualized; scrolling holds 60 fps.',

@@ -33,6 +33,9 @@ const ELITEGRID_TYPES = `
     display?: {
       pinned?: 'left' | 'right' | null
       visible?: boolean
+      movable?: boolean
+      mergeRows?: boolean | ((above: TData, row: TData) => boolean)
+      spanTo?: (row: TData) => string | null | undefined
       cellClass?: string | ((value: unknown, row: TData) => string)
       headerClass?: string
       formatter?: (value: unknown, row: TData) => string
@@ -46,8 +49,13 @@ const ELITEGRID_TYPES = `
     }
     filter?: {
       enabled?: boolean
-      type?: 'text' | 'number' | 'date' | 'boolean'
+      type?: 'text' | 'number' | 'date' | 'boolean' | 'set'
       customFilter?: (value: unknown, row: TData) => boolean
+      component?: any
+      matches?(model: any, value: unknown, row: TData): boolean
+      describe?(model: any): string
+      buttons?: boolean
+      popoverWidth?: number
     }
     edit?: {
       enabled?: boolean | ((row: TData) => boolean)
@@ -73,6 +81,7 @@ const ELITEGRID_TYPES = `
     updateRow(id: string, changes: Partial<TData>): void
     deleteRow(id: string): void
     deleteRows(ids: string[]): void
+    setColumns(columns: ColumnDef<TData>[] | ((current: ColumnDef<TData>[]) => ColumnDef<TData>[])): void
     setColumnVisible(id: string, visible: boolean): void
     setColumnWidth(id: string, width: number): void
     setColumnPinned(id: string, position: 'left' | 'right' | null): void
@@ -85,6 +94,11 @@ const ELITEGRID_TYPES = `
     setColumnFilter(columnId: string, filter: unknown): void
     clearColumnFilter(columnId: string): void
     clearFilters(): void
+    setExternalFilter(predicate: ((row: TData) => boolean) | null): void
+    undo(): boolean
+    redo(): boolean
+    canUndo(): boolean
+    canRedo(): boolean
     selectRow(id: string): void
     deselectRow(id: string): void
     selectAll(): void
@@ -106,18 +120,36 @@ const ELITEGRID_TYPES = `
       includeHeader?: boolean
       delimiter?: string
     }): void
+    print(options?: {
+      scope?: 'all' | 'filtered' | 'page' | 'selected'
+      columns?: string[]
+      title?: string
+    }): void
     destroy(): void
   }
 
   export interface GridOptions<TData = unknown> {
-    columns: ColumnDef<TData>[]
+    columns?: ColumnDef<TData>[]
     data?: TData[]
+    dataSource?: {
+      getRows(params: {
+        page: number; pageSize: number; search: string
+        sortModel: Array<{ columnId: string; direction: SortDirection }>
+        filterModel: Record<string, unknown>
+      }): Promise<{ rows: TData[]; totalCount: number }>
+    }
+    columnReorder?: boolean
+    print?: { shortcut?: boolean }
     rowId?: keyof TData | ((row: TData) => string)
     sorting?: { enabled?: boolean; multiSort?: boolean; multiSortKey?: 'shift' | 'ctrl' }
-    filtering?: { enabled?: boolean; caseSensitive?: boolean; debounceMs?: number }
+    filtering?: {
+      enabled?: boolean; caseSensitive?: boolean; debounceMs?: number
+      externalFilter?: (row: TData) => boolean
+    }
     pagination?: {
       enabled?: boolean; pageSize?: number; pageSizeOptions?: number[]
       showPageSizeSelector?: boolean; showRowCount?: boolean; showPageNumbers?: boolean
+      server?: boolean
     }
     selection?: {
       mode?: 'none' | 'single' | 'multiple'
@@ -127,11 +159,12 @@ const ELITEGRID_TYPES = `
     editing?: {
       enabled?: boolean; trigger?: 'click' | 'doubleClick'
       confirmOnEnter?: boolean; cancelOnEscape?: boolean; moveOnTab?: boolean
+      undo?: boolean
     }
     appearance?: {
       theme?: 'light' | 'dark' | 'auto'; density?: 'compact' | 'normal' | 'comfortable'
       rowHeight?: number; headerHeight?: number; rowStriping?: boolean
-      showColumnBorders?: boolean; showHoverHighlight?: boolean
+      showColumnBorders?: boolean; showHoverHighlight?: boolean; columnHover?: boolean
       className?: string; style?: { [key: string]: any }
     }
     scroll?: { bufferSize?: number }
@@ -141,7 +174,8 @@ const ELITEGRID_TYPES = `
       onRowClick?: (row: TData, event: MouseEvent) => void
       onRowDoubleClick?: (row: TData, event: MouseEvent) => void
       onEditStart?: (rowId: string, field: string) => void
-      onEditCommit?: (rowId: string, field: string, value: unknown) => void
+      onEditCommit?: (rowId: string, field: string, value: unknown, source?: 'undo' | 'redo') => void
+      onEditHistoryChange?: (state: { canUndo: boolean; canRedo: boolean }) => void
       onEditCancel?: (rowId: string, field: string) => void
       onSortChange?: (model: Array<{ columnId: string; direction: SortDirection }>) => void
       onFilterChange?: (model: Record<string, unknown>) => void
@@ -162,6 +196,11 @@ const ELITEGRID_TYPES = `
 
   export function createGrid<TData = unknown>(options: GridOptions<TData>): GridInstance<TData>
   export function useCreateGrid<TData = unknown>(options: GridOptions<TData>): GridInstance<TData>
+  export function generateColumns<TData = unknown>(
+    rows: readonly TData[],
+    overrides?: Record<string, false | Partial<ColumnDef<TData>>>
+  ): ColumnDef<TData>[]
+  export function alignGrids(...grids: GridInstance<any>[]): () => void
   export function Grid<TData = unknown>(props: {
     grid: GridInstance<TData>
     style?: { [key: string]: any }

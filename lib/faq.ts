@@ -8,7 +8,7 @@
  * changes here it changes in both places at once.
  *
  * Every number below is measured and traceable:
- *   - 96 kB and 69 kB         tests/bench/results/BUNDLE.md (2026-12-20, v0.3.0)
+ *   - 110 kB and 77 kB        tests/bench/results/BUNDLE.md (2027-01-02, v0.4.0)
  *   - 35 ms sort on 100k      tests/bench/results/REPORT.md
  * Do not add a figure here that no file in the repo can produce.
  *
@@ -27,7 +27,7 @@ export const FAQ: FaqItem[] = [
   },
   {
     q: 'What is free, and what is in EliteGrid Pro?',
-    a: 'Everything on npm today is free to use, including in commercial apps: row grouping with aggregation, the set filter, clipboard copy, detail rows, cell editors, column virtualization and localization. These stay free. EliteGrid Pro, coming soon, adds range selection with a fill handle, clipboard paste, nested master/detail grids, tool panels and styled Excel export. EliteGrid is free to use but not open source; the licence ships in each package.',
+    a: 'Everything on npm today is free to use, including in commercial apps: row grouping with aggregation, the set filter, clipboard copy, detail rows, cell editors with undo, printing, server-side pagination, column virtualization and localization. These stay free. EliteGrid Pro, coming soon, adds range selection with a fill handle, clipboard paste, nested master/detail grids, tool panels and styled Excel export. EliteGrid is free to use but not open source; the licence ships in each package.',
   },
   {
     q: 'Is row grouping free in EliteGrid?',
@@ -39,7 +39,7 @@ export const FAQ: FaqItem[] = [
   },
   {
     q: 'How big is EliteGrid and how many dependencies does it have?',
-    a: 'Zero runtime dependencies. The React adapter is 96 kB gzipped with every module registered, and 69 kB with none, because optional features are modules you import rather than code that ships whether or not you use it.',
+    a: 'Zero runtime dependencies. The React adapter is 110 kB gzipped with every module registered, and 77 kB with none, because optional features are modules you import rather than code that ships whether or not you use it.',
   },
   {
     q: 'Is EliteGrid fast enough for 100,000 rows?',

@@ -39,6 +39,7 @@ const grid = createGrid<Employee>({
 | `confirmOnEnter` | `boolean` | `true` | **Enter** saves the cell |
 | `cancelOnEscape` | `boolean` | `true` | **Escape** discards the change |
 | `moveOnTab` | `boolean` | `true` | **Tab** saves and moves to the next editable cell |
+| `undo` | `boolean` | `true` | Undo and redo with the keyboard. See [Undo and redo](#undo-and-redo) |
 
 ---
 
@@ -49,7 +50,7 @@ A cell is only editable if its column has `edit.enabled`. The editor `type` deci
 | Property | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `enabled` | `boolean \| (row) => boolean` | `false` | Allow editing (can be per-row) |
-| `type` | `'text' \| 'number' \| 'dropdown' \| 'date' \| 'boolean'` | `'text'` | Editor UI |
+| `type` | `'text' \| 'textarea' \| 'number' \| 'dropdown' \| 'date' \| 'boolean'` | `'text'` | Editor UI |
 | `options` | `string[]` | — | Choices for `dropdown` type |
 | `min` / `max` | `number` | — | Bounds for `number` type |
 | `minDate` / `maxDate` | `Date` | — | Bounds for `date` type |
@@ -476,6 +477,51 @@ events: {
 ```
 
 > **Important:** Editing updates the grid's in-memory copy of the data so the UI stays in sync. To persist changes to a database, do it in `onEditCommit`.
+
+---
+
+## Undo and redo
+
+Undo is **on by default** when editing is on:
+
+| Key | Action |
+| --- | --- |
+| `Ctrl`/`Cmd`+`Z` | Undo the last cell edit, and scroll to it |
+| `Ctrl`/`Cmd`+`Shift`+`Z`, or `Ctrl`+`Y` | Redo it |
+
+The last 100 edits are kept. Sorting, filtering and turning the page do not lose them. Loading new data with `setData()` or `refreshData()` clears them.
+
+### Your own undo buttons
+
+```ts
+api.undo()     // → false when there was nothing to undo
+api.redo()
+api.canUndo()  // → boolean
+api.canRedo()
+
+events: {
+  // enable and disable your two buttons
+  onEditHistoryChange: ({ canUndo, canRedo }) => {
+    undoButton.disabled = !canUndo
+    redoButton.disabled = !canRedo
+  },
+}
+```
+
+### Saving an undo to your server
+
+An undo or redo also fires `onEditCommit`, so a handler that saves edits saves these too. The fourth argument says which it was:
+
+```ts
+onEditCommit: (rowId, field, value, source) => {
+  save(rowId, field, value)                    // the same for all three
+  if (source === 'undo') toast('Edit undone')  // 'undo', 'redo', or not passed
+}
+```
+
+> **Does your app have its own undo?** Set `editing: { enabled: true, undo: false }`, or one keystroke undoes twice.
+
+Only edits the user made in a cell are undone. Changes from `api.updateRow()` or `applyTransaction()` are not.
 
 ---
 

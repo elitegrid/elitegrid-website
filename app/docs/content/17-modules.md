@@ -36,10 +36,10 @@ The payoff is real and measured:
 
 | What you register | Gzipped | Saving |
 | --- | ---: | ---: |
-| Everything (`[AllModules]`) | 95.6 kB | — |
-| Nothing (`modules: []`) | 69.3 kB | **26.3 kB less** |
+| Everything (`[AllModules]`) | 110.4 kB | — |
+| Nothing (`modules: []`) | 76.8 kB | **33.6 kB less** |
 
-Both figures are gzipped and measured on the React adapter by the benchmark harness at 0.3.0, not estimated. Trimming to `modules: []` saves you about 26 kB — worth having, and the reason the system exists, but notice that the grid is still 69.3 kB. That floor is the mandatory half, described below.
+Both figures are gzipped and measured on the React adapter by the benchmark harness at 0.4.0, not estimated. Trimming to `modules: []` saves you about 34 kB — worth having, and the reason the system exists, but notice that the grid is still 76.8 kB. That floor is the mandatory half, described below.
 
 ::: react
 
@@ -110,6 +110,8 @@ import {
   EditModule,
   ExportModule,
   MenuModule,
+  ColumnReorderModule,
+  PrintModule,
   InfiniteScrollModule,
 } from '@elitegrid/__FW__'
 ```
@@ -119,15 +121,17 @@ import {
 | `SortModule` | Clicking a header to sort; sort arrows | [Sorting](/docs/sorting) |
 | `FilterModule` | The funnel icon, filter popovers, floating filters | [Filtering](/docs/filtering) |
 | `SearchModule` | Global quick-filter across all columns | [Filtering](/docs/filtering) |
-| `GroupModule` | Row grouping, aggregation, group heading rows | — |
+| `GroupModule` | Row grouping, aggregation, group heading rows | [Row Grouping](/docs/grouping) |
 | `PaginationModule` | The pagination bar and page state | [Pagination](/docs/pagination) |
 | `SelectionModule` | Checkboxes and row selection | [Row Selection](/docs/selection) |
-| `EditModule` | Double-click-to-edit and the cell editor | [Inline Editing](/docs/editing) |
+| `EditModule` | Double-click-to-edit, the cell editor, undo and redo | [Inline Editing](/docs/editing) |
 | `ExportModule` | `api.exportCSV()` and CSV generation | [Exporting to CSV](/docs/export) |
-| `MenuModule` | The header `⋮` menu and the right-click context menu | — |
-| `InfiniteScrollModule` | Load-as-you-scroll instead of pages | — |
+| `MenuModule` | The header `⋮` menu and the right-click context menu | [Menus & Clipboard](/docs/menus-and-clipboard) |
+| `ColumnReorderModule` | Moving columns by dragging a header or with `Shift`+arrow | [Columns](/docs/columns#letting-users-move-columns) |
+| `PrintModule` | `api.print()`, and printing the whole table on `Ctrl`+`P` | [Printing](/docs/printing) |
+| `InfiniteScrollModule` | Load-as-you-scroll instead of pages | [Live & Streaming Data](/docs/live-data#infinite-scroll) |
 
-`AllModules` contains the first nine. **`InfiniteScrollModule` is deliberately not in it** — see below.
+`AllModules` contains all of them except the last. **`InfiniteScrollModule` is deliberately not in it** — see below.
 
 ### Picking a list
 
@@ -166,6 +170,8 @@ This is the failure mode worth recognising, because the grid does not crash — 
 | `EditModule` | Double-clicking a cell does nothing, even with `edit` configured |
 | `ExportModule` | `api.exportCSV()` is a no-op |
 | `MenuModule` | No `⋮` button and no right-click menu |
+| `ColumnReorderModule` | Headers cannot be dragged. Move left / Move right stay in the column menu |
+| `PrintModule` | `api.print()` does nothing, and `Ctrl`+`P` prints only the rows on screen |
 
 So the diagnosis is always the same: *the control I expected is not there* → the module is not registered.
 
@@ -215,7 +221,7 @@ import { GroupModule, EditModule } from '@elitegrid/core'
 
 ::: svelte
 
-This one is worth care, because it is the only way to get a module that is *half* working. Several modules own a piece of UI — `GroupModule` owns the group heading row, `EditModule` the cell editor, `PaginationModule` the pagination bar, `FilterModule` the filter surfaces, `MenuModule` both menus. The copy that carries the component lives in **`@elitegrid/react`**. `@elitegrid/core` exports a bare copy that registers the behaviour and renders nothing.
+This one is worth care, because it is the only way to get a module that is *half* working. Several modules own a piece of UI — `GroupModule` owns the group heading row, `EditModule` the cell editor, `PaginationModule` the pagination bar, `FilterModule` the filter surfaces, `MenuModule` both menus. The copy that carries the component lives in **`@elitegrid/svelte`**. `@elitegrid/core` exports a bare copy that registers the behaviour and renders nothing.
 
 ```ts
 // ✅ correct — carries the Svelte components
@@ -229,7 +235,7 @@ import { GroupModule, EditModule } from '@elitegrid/core'
 
 ::: angular
 
-This one is worth care, because it is the only way to get a module that is *half* working. Several modules own a piece of UI — `GroupModule` owns the group heading row, `EditModule` the cell editor, `PaginationModule` the pagination bar, `FilterModule` the filter surfaces, `MenuModule` both menus. The copy that carries the component lives in **`@elitegrid/react`**. `@elitegrid/core` exports a bare copy that registers the behaviour and renders nothing.
+This one is worth care, because it is the only way to get a module that is *half* working. Several modules own a piece of UI — `GroupModule` owns the group heading row, `EditModule` the cell editor, `PaginationModule` the pagination bar, `FilterModule` the filter surfaces, `MenuModule` both menus. The copy that carries the component lives in **`@elitegrid/angular`**. `@elitegrid/core` exports a bare copy that registers the behaviour and renders nothing.
 
 ```ts
 // ✅ correct — carries the Angular components

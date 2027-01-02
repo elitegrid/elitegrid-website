@@ -510,7 +510,7 @@ rowDetail: {
 
 ::: angular
 
-In 0.3.0 a component returned from `cellRenderer` receives no inputs (see [Columns](/docs/columns)), so an Angular grid opens rows from outside the cell — a toolbar button, or a row click:
+In 0.4.0 a component returned from `cellRenderer` receives no inputs (see [Columns](/docs/columns)), so an Angular grid opens rows from outside the cell — a toolbar button, or a row click:
 
 ```ts
 rowDetail: {

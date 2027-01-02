@@ -49,6 +49,8 @@ The `⋮` sits on the header cell's trailing edge and appears when the cell is h
 | `filter` | Opens this column's filter |
 | `groupBy` / `ungroup` | Row grouping |
 | `pinLeft` / `pinRight` / `unpin` | Column pinning |
+| `moveLeft` / `moveRight` | Move this column one place |
+| `moveGroupLeft` / `moveGroupRight` | Move this column's whole group |
 | `autoSizeThis` / `autoSizeAll` | Column auto-size |
 | `hide` | Hide this column |
 | `columns` | The inline column chooser |
